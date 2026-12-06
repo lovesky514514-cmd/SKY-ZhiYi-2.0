@@ -1,4 +1,4 @@
-const CACHE='sky-workbench-pages-6';
+const CACHE='sky-workbench-pages-7';
 const SHELL=['./','./index.html','./css/workbench.css','./css/workspace-layout.css','./assets/workbench.webmanifest','./assets/logo_sky_zhiyi.png','./assets/sky-brand-mark.png','./js/workbench/app.mjs','./js/workbench/career-flow.mjs','./js/workbench/coach.mjs','./js/workbench/tiny-intent.mjs','./resume-studio/store.mjs','./js/workbench/jobs.mjs','./js/workbench/workspace.mjs','./resume-studio/career-memory.mjs','./resume-studio/files.mjs','./resume-studio/document.mjs','./resume-studio/canvas.mjs','./resume-studio/icons.mjs','./resume-studio/templates.mjs','./resume-studio/curated-templates.mjs'].map(path=>new URL(path,self.registration.scope).pathname);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('sky-workbench-')&&k!==CACHE)await caches.delete(k);await self.clients.claim();})()));
