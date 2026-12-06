@@ -231,7 +231,19 @@ function assistant() {
  if(!t)return `<section class="assistant-page new-task-page">${heading('求职助手','',actions)}<div class="assistant-workspace">${composer}${side}</div></section>`;
  return `<section class="assistant-page task-detail-page">${heading('求职助手','',actions)}<div class="panel assistant-result"><div class="section-head"><h2>任务执行记录</h2>${btn('返回新任务','task-new','','','plus')}</div>${`<p class="body-text">${e(t.instruction)}</p><div class="row mt">${t.planner==='tiny-intent'?badge('轻量模型识别'):''}${badge({ done: '已完成只读任务', failed: '执行失败', review: '等待确认', pending: '待执行', delegated: '已完成工具交接' }[t.status] || t.status, t.status === 'failed' ? 'fail' : '')}${btn('重新读取并运行', 'rerun-task', '', 'tiny')}${t.steps.some(s => s.status === 'delegated') && t.steps.some(s => s.status === 'pending') ? btn('继续后续步骤', 'continue-task', '', 'tiny') : ''}</div>${t.steps.map((s, i) => `<div class="step"><div class="step-no">${i + 1}</div><div class="step-content"><div class="row"><strong>${e(toolNames[s.kind])}</strong>${badge({ done: '完成', failed: '失败', review: '待确认', pending: '待执行', delegated: '已交接' }[s.status] || s.status)}</div>${s.status === 'done' && Array.isArray(s.result) ? s.result.length ? s.kind === 'jobs' ? s.result.map(j => `<div class="list-row"><div><strong>${e(j.title)}</strong><p class="small">${e(j.company)} · ${j.match.score ?? '未知'} 分</p></div>${btn('查看', 'task-job', `data-id="${e(j.id)}"`, 'tiny')}</div>`).join('') : s.result.map(f => `<p class="small body-text">${e(f.refined_summary)}</p>`).join('') : (s.kind==='memory'?'<div class="task-no-result"><span>没有已确认的相关经历</span>'+btn('导入经历','import-material','','','upload')+'</div>':'<div class="task-no-result"><span>本地岗位库没有匹配结果</span>'+btn('导入岗位','job-import','','','plus')+'</div>') : s.status === 'review' ? `<p class="small">${e(s.result)}</p>${btn(s.kind === 'resume' ? '打开简历工坊' : s.kind === 'interview' ? '进入面试训练' : '选择岗位并记录', 'task-confirm', `data-kind="${s.kind}" data-index="${i}"`, 'primary tiny')}` : `<p class="small">${e(s.result || '等待前序步骤')}</p>`}</div></div>`).join('')}`}</div></section>`;
 }
-function settings() { return `<section>${heading('设置与备份', '管理本地工作区、个人隐私和可选模型配置。')}<div class="two-col settings-layout"><div class="panel stack"><h2>个人设置</h2>${btn('编辑个人求职目标', 'profile', '', '', 'settings')}<div class="divider"></div><h3>外观</h3>${btn(document.body.classList.contains('dark') ? '切换浅色' : '切换深色', 'theme', '', '', 'moon')}<div class="divider"></div><h3>本地模型</h3><div class="local-engine"><span class="green-dot"></span>已内置 · 无需额外下载</div><details><summary>模型说明</summary><p>轻量文本分类与岗位词汇匹配，不生成开放式文本。无需 GPU 或外部模型服务。</p></details></div><div class="panel stack"><h2>个人数据</h2>${btn('导出完整工作区备份', 'backup', '', '', 'upload')}${btn('从备份恢复', 'restore', '', '', 'archive')}${btn('清除当前个人数据', 'clear', '', 'danger', 'x')}<details><summary>数据说明</summary><p>删除事实不会删除已导出文件或历史证据快照。备份含个人资料，请妥善保管。</p></details><div class="divider"></div><h3>使用帮助</h3>${btn('重新播放引导','guide','','','play')}</div></div></section>`; }
+function settings(){
+ const d=db(),p=d.preferences,dark=document.body.classList.contains('dark');
+ const row=(title,value,control)=>`<div class="setting-row"><div class="setting-label"><h3>${e(title)}</h3>${value?`<p>${e(value)}</p>`:''}</div><div class="setting-control">${control}</div></div>`;
+ const group=(title,rows)=>`<section class="setting-group"><h2>${e(title)}</h2><div class="setting-rows">${rows}</div></section>`;
+ const theme=`<button type="button" class="setting-switch" role="switch" aria-label="深色模式" aria-checked="${dark}" data-action="theme"><span class="switch-label">${dark?'深色':'浅色'}</span><span class="switch-track" aria-hidden="true"><span></span></span></button>`;
+ const profileValue=[p.role,p.city,p.degree].filter(Boolean).join(' · ')||'尚未填写';
+ return `<section class="settings-page">${heading('设置与备份','')}<div class="panel settings-sheet">
+ ${group('个人资料',row('姓名',p.name||'未填写',btn('编辑','profile'))+row('求职目标',profileValue,btn('编辑目标','profile')))}
+ ${group('偏好设置',row('界面外观','',theme)+row('本地意图模型','轻量分类 · 无需额外下载','<span class="setting-status"><span class="green-dot"></span>已内置</span>')+row('使用引导','',btn('重新播放','guide','','','play')))}
+ ${group('数据与备份',row('本地工作区',`${documents().length} 份简历 · ${d.jobs.length} 个岗位 · ${d.applications.length} 条投递`,'<span class="setting-status"><span class="green-dot"></span>本地存储</span>')+row('导出完整备份','包含职业档案、简历及求职记录',btn('导出备份','backup','','','upload'))+row('恢复备份','替换当前工作区数据',btn('选择文件','restore','','','archive')))}
+ ${group('数据清理',row('清除个人数据','不可撤销，建议先导出备份',btn('清除数据','clear','','danger','x')))}
+ </div></section>`;
+}
 const pages = { home, jobs: jobsPage, applications, memory: memoryPage, interview, assistant, settings };
 function render() {
     root.classList.remove('route-enter');
@@ -252,7 +264,7 @@ function render() {
         root.innerHTML = `<div class="panel"><h2>读取失败</h2><p class="body-text">${e(err.message)}</p>${btn('重新加载', 'refresh', '', 'primary')}</div>`;
     }
 }
-function setTheme(dark) { document.body.classList.toggle('dark', dark); localStorage.setItem('sky_zhiyi_theme_v25', dark ? 'dark' : 'light'); $('themeToggle').innerHTML = icon(dark ? 'sun' : 'moon'); const themeButton = root.querySelector('[data-action=theme]'); if (themeButton) themeButton.innerHTML = icon(dark ? 'sun' : 'moon') + (dark ? '切换浅色' : '切换深色'); }
+function setTheme(dark) { document.body.classList.toggle('dark', dark); localStorage.setItem('sky_zhiyi_theme_v25', dark ? 'dark' : 'light'); $('themeToggle').innerHTML = icon(dark ? 'sun' : 'moon'); const themeButton = root.querySelector('[data-action=theme]'); if (themeButton?.getAttribute('role')==='switch'){themeButton.setAttribute('aria-checked',String(dark));themeButton.querySelector('.switch-label').textContent=dark?'深色':'浅色';}else if(themeButton)themeButton.innerHTML=icon(dark?'sun':'moon')+(dark?'切换浅色':'切换深色'); }
 function findJob(id) { const j = allJobs().find(x => x.id === id) || db().applications.find(a => a.job.id === id)?.job; if (!j)
     throw Error('岗位已不存在'); return j; }
 function saveAnswer() { const s = session(); if (!s)
@@ -351,7 +363,7 @@ const actions = { 'interview-topic':b=>{const topic=b.dataset.topic, questions=t
         go('jobs');
     }
     else
-        go('jobs'); }, theme: () => { setTheme(!document.body.classList.contains('dark')); render(); }, health: () => { $('healthResult').textContent = '静态版 · 本地功能可用，云端模型未启用。'; }, backup: fullBackup, restore: restoreDialog, 'restore-save': restoreBackup, clear: clearData, 'raw-backup': rawBackup, refresh: () => location.reload() };
+        go('jobs'); }, theme: () => { setTheme(!document.body.classList.contains('dark')); }, health: () => { $('healthResult').textContent = '静态版 · 本地功能可用，云端模型未启用。'; }, backup: fullBackup, restore: restoreDialog, 'restore-save': restoreBackup, clear: clearData, 'raw-backup': rawBackup, refresh: () => location.reload() };
 async function submit(form) {
     const d = formData(form);
     switch (form.getAttribute('id')) {

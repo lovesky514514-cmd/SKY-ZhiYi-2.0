@@ -175,8 +175,8 @@ h2{font-size:21px}h3{font-size:17px}.small,small{font-size:14px}.badge{font-size
  .body-shell>main{display:flex;flex-direction:column;flex:1;min-height:0;padding-bottom:0;margin-bottom:0}
  #content{display:flex;flex:1;flex-direction:column;min-width:0}
  #content>section{flex:1;width:100%;min-width:0}
- #content>.jobs-page,#content>.app-manager,#content>.new-task-page,#content>.task-detail-page,#content>.interview-ready,#content>.interview-page.has-session,#content>section:has(>.settings-layout){display:flex;flex-direction:column}
- .jobs-workspace,.application-workspace,.assistant-workspace,.assistant-result,.practice-workspace,.settings-layout{flex:1;min-height:0}
+ #content>.jobs-page,#content>.app-manager,#content>.new-task-page,#content>.task-detail-page,#content>.interview-ready,#content>.interview-page.has-session{display:flex;flex-direction:column}
+ .jobs-workspace,.application-workspace,.assistant-workspace,.assistant-result,.practice-workspace{flex:1;min-height:0}
  .jobs-split.job-layout{flex:1;min-height:0}
  .app-manager .app-overview{flex:0 0 auto}
  .application-workspace>.panel,.assistant-workspace>.panel{display:flex;flex-direction:column}
@@ -186,9 +186,35 @@ h2{font-size:21px}h3{font-size:17px}.small,small{font-size:14px}.badge{font-size
  .assistant-composer .fields>.field:first-child{flex:1;display:flex;flex-direction:column}
  .assistant-composer .fields>.field:first-child textarea{flex:1;resize:vertical;min-height:180px}
  .interview-page.has-session>.interview-layout{align-items:stretch;flex:1}
- .settings-layout{align-items:stretch}
  .memory-page{grid-template-rows:auto minmax(min-content,1fr);gap:var(--workspace-gap)}
  .dashboard-v3{height:100%;min-height:calc(100dvh - 98px);grid-template-rows:auto minmax(min-content,1fr) minmax(168px,auto)}
  .dashboard-v3 .resources-workspace .resource-section{flex:1}
 }
 @media(max-width:600px){.practice-row{grid-template-columns:28px minmax(0,1fr);gap:8px}.practice-row>.button{grid-column:2;justify-self:start}.practice-footer{justify-content:flex-start}}
+
+/* Settings are native-style preference rows, not a full-height dashboard. */
+.settings-page{min-width:0}
+.settings-sheet{padding:0;overflow:hidden;background:var(--paper)}
+.setting-group{display:grid;grid-template-columns:minmax(144px,3fr) minmax(0,9fr);gap:24px;padding:22px 26px;align-items:start}
+.setting-group+.setting-group{border-top:1px solid var(--border)}
+.setting-group>h2{font-size:19px;line-height:1.45;margin:9px 0 0;font-weight:700}
+.setting-rows{min-width:0}
+.setting-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;min-height:58px;padding:10px 0}
+.setting-row+.setting-row{border-top:1px solid var(--border)}
+.setting-label{min-width:0}
+.setting-label h3{font-size:16px;font-weight:600;line-height:1.45;margin:0;overflow-wrap:anywhere}
+.setting-label p{font-size:14px;line-height:1.5;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}
+.setting-control{display:flex;align-items:center;justify-content:flex-end;min-width:0;gap:8px}
+.setting-control>.button{white-space:nowrap;min-height:38px}
+.setting-status{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:14px;white-space:nowrap}
+.setting-switch{display:inline-flex;align-items:center;gap:12px;cursor:pointer;border:0;background:transparent;color:var(--ink);font:inherit;padding:8px 0 8px 8px}
+.switch-label{font-size:14px}
+.switch-track{width:44px;height:25px;border-radius:20px;display:inline-flex;align-items:center;padding:3px;background:#929eaf;transition:background .16s}
+.switch-track>span{width:19px;height:19px;background:white;border-radius:50%;box-shadow:0 1px 4px #0002;transition:transform .16s}
+.setting-switch[aria-checked=true] .switch-track{background:#2865de}
+.setting-switch[aria-checked=true] .switch-track>span{transform:translateX(19px)}
+.setting-switch:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
+@media(max-width:1100px){.setting-group{grid-template-columns:minmax(120px,2fr) minmax(0,5fr);gap:18px;padding:18px 22px}}
+@media(max-width:780px){.setting-group{grid-template-columns:1fr;gap:7px;padding:17px 18px}.setting-group>h2{margin:0 0 5px;font-size:18px}.setting-row{min-height:56px;gap:12px}}
+@media(max-width:390px){.setting-group{padding:15px 14px}.setting-row{gap:8px}.setting-control>.button{padding:7px 9px;font-size:14px}.setting-status{font-size:13px}.setting-label p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.switch-track,.switch-track>span{transition:none}}
