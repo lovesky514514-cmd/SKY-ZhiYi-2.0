@@ -237,7 +237,7 @@ function settings(){
  const group=(title,rows)=>`<section class="setting-group"><h2>${e(title)}</h2><div class="setting-rows">${rows}</div></section>`;
  const theme=`<button type="button" class="setting-switch" role="switch" aria-label="深色模式" aria-checked="${dark}" data-action="theme"><span class="switch-label">${dark?'深色':'浅色'}</span><span class="switch-track" aria-hidden="true"><span></span></span></button>`;
  const profileValue=[p.role,p.city,p.degree].filter(Boolean).join(' · ')||'尚未填写';
- return `<section class="settings-page">${heading('设置与备份','')}<div class="panel settings-sheet">
+ return `<section class="settings-page">${heading('设置与备份','')}<div class="settings-sheet">
  ${group('个人资料',row('姓名',p.name||'未填写',btn('编辑','profile'))+row('求职目标',profileValue,btn('编辑目标','profile')))}
  ${group('偏好设置',row('界面外观','',theme)+row('本地意图模型','轻量分类 · 无需额外下载','<span class="setting-status"><span class="green-dot"></span>已内置</span>')+row('使用引导','',btn('重新播放','guide','','','play')))}
  ${group('数据与备份',row('本地工作区',`${documents().length} 份简历 · ${d.jobs.length} 个岗位 · ${d.applications.length} 条投递`,'<span class="setting-status"><span class="green-dot"></span>本地存储</span>')+row('导出完整备份','包含职业档案、简历及求职记录',btn('导出备份','backup','','','upload'))+row('恢复备份','替换当前工作区数据',btn('选择文件','restore','','','archive')))}
