@@ -138,13 +138,6 @@ export function matchJob(job, profile) {
     const known = components.filter(c => c.value !== null), weight = known.reduce((a, c) => a + c.weight, 0), score = weight ? Math.round(100 * known.reduce((a, c) => a + c.value * c.weight, 0) / weight) : null;
     return { hardStatus, hard, skills, gaps, components, score, coverage: Math.round(100 * weight / weights.reduce((a, b) => a + b, 0)), algorithm: 'evidence-rules-v1' };
 }
-export const demoJobs = prepareJobs([
-    { company: '示例 · 星河科技', title: '前端开发实习生', city: '上海', type: '实习', description: '负责 React 与 TypeScript 页面开发，使用 Git 与自动化测试。', minDegree: '本科', skills: ['TypeScript', 'React', 'Git', 'Playwright'], salaryMin: 4, salaryMax: 6 },
-    { company: '示例 · 青石实验室', title: '材料研发实习生', city: '长春', type: '实习', description: '参与材料表征及实验设计，使用 COMSOL 分析。', minDegree: '本科', skills: ['COMSOL', '材料表征', '实验设计'] },
-    { company: '示例 · 晨光智能', title: 'AI 应用开发工程师', city: '上海', type: '校招', description: '使用 Python、RAG、MCP 构建 Agent，维护 Docker 环境。', minDegree: '本科', gradYear: '2027', skills: ['Python', 'RAG', 'MCP', 'Docker'] },
-    { company: '示例 · 原野数据', title: '数据分析实习生', city: '杭州', type: '实习', description: 'SQL、Python 数据分析与报表。', minDegree: '硕士' },
-    { company: '示例 · 北岸设计', title: '产品设计实习生', city: '北京', type: '实习', description: '使用 Figma 进行交互设计和用户研究。', minDegree: '本科' }
-], 'demo').jobs;
 export function extractJDFields(raw) { const s = String(raw || ''); const out = {}; for (const [key, label] of [['company', '(?:公司名称|招聘单位|公司)'], ['title', '(?:岗位名称|招聘岗位|职位名称|岗位)'], ['city', '(?:工作地点|工作城市|城市)']]) {
     const m = s.match(new RegExp('(?:^|\\n)\\s*' + label + '\\s*[:：]\\s*([^\\n]+)'));
     if (m)

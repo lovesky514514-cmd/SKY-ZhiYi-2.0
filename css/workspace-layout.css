@@ -95,16 +95,12 @@ h2{font-size:21px}h3{font-size:17px}.small,small{font-size:14px}.badge{font-size
 .applications-page>.metrics{gap:0;border:1px solid var(--border);background:var(--glass);border-radius:var(--workspace-radius);overflow:hidden}
 .applications-page>.metrics>.metric{border:0;border-radius:0;box-shadow:none;background:transparent}
 .applications-page>.metrics>.metric+.metric{border-left:1px solid var(--border)}
-.applications-page>.board{gap:1px;background:var(--border);border:1px solid var(--border);border-radius:var(--workspace-radius);overflow:hidden}
-.applications-page .lane{border:0;border-radius:0;background:var(--paper);padding:20px}.applications-page .lane-card{border:0;border-top:1px solid var(--border);border-radius:0;padding:16px 0;background:transparent}
-.applications-page .lane-card h4{font-size:17px}.applications-page .lane-card p,.applications-page .lane-card select{font-size:14px}
-.assistant-page.no-task .assistant-layout{display:block}
-.assistant-page.no-task .assistant-layout>.panel:last-child{display:none}
+
 .assistant-page.no-task #taskForm,.interview-page.no-session #interviewForm{max-width:800px}
 .task-examples{display:flex;flex-wrap:wrap;gap:10px}.task-examples .button{justify-content:flex-start;white-space:normal}
-.assistant-page.has-task .assistant-layout,.interview-page.has-session .interview-layout,.settings-layout{gap:1px;border:1px solid var(--border);background:var(--border);border-radius:var(--workspace-radius);overflow:hidden}
-.assistant-page.has-task .assistant-layout>.panel,.interview-page.has-session .interview-layout>.panel,.settings-layout>.panel{border:0;border-radius:0;box-shadow:none}
-.settings-layout .stack{align-content:start}.settings-layout .button{justify-content:flex-start}.settings-layout h3{font-size:18px}
+.interview-page.has-session .interview-layout{gap:1px;border:1px solid var(--border);background:var(--border);border-radius:var(--workspace-radius);overflow:hidden}
+.interview-page.has-session .interview-layout>.panel{border:0;border-radius:0;box-shadow:none}
+
 @media(max-width:1100px){
 :root{--workspace-gap:16px;--workspace-pad:20px}
 .shell{grid-template-columns:200px minmax(0,1fr);padding-inline:18px;gap:18px}
@@ -121,9 +117,9 @@ h2{font-size:21px}h3{font-size:17px}.small,small{font-size:14px}.badge{font-size
 .global-actions{gap:4px}.global-actions .button{font-size:14px;padding:6px 8px}.page-actions:not(:empty)+.global-actions{border-left:0;padding-left:0;margin-left:0}
 .dashboard-v3>.panel{grid-column:1/-1;grid-row:auto;padding:18px}.dashboard-v3 .resources-workspace{display:flex}.resource-section{padding:18px}.resource-section+.resource-section{border-left:0;border-top:1px solid var(--border)}
 .goal-main h2{font-size:27px}.goal-workspace{min-height:135px}.goal-art{display:none}.dashboard-v3 .flow-step{grid-template-columns:30px minmax(0,1fr) 18px;gap:5px 10px}.dashboard-v3 .flow-detail{grid-column:2;grid-row:2;text-align:left}.dashboard-v3 .flow-arrow{grid-column:3;grid-row:1/span 2}.dashboard-v3 .flow-index{grid-row:1/span 2}
-.jobs-source{margin-left:0}.jobs-empty{min-height:180px}.jobs-search,.jobs-results-head,.jobs-split .job-card,.jobs-split>.job-detail{padding:18px}.job-search-main{gap:10px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto}.job-search-main .button{min-height:43px;padding:10px}.job-filters .filter-grid{gap:10px}.workspace-empty{padding:28px 18px}.memory-page>.metrics>.metric{padding:14px 9px}.metric small{font-size:13px}.applications-page .lane{padding:16px}
+.jobs-source{margin-left:0}.jobs-empty{min-height:180px}.jobs-search,.jobs-results-head,.jobs-split .job-card,.jobs-split>.job-detail{padding:18px}.job-search-main{gap:10px;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) auto}.job-search-main .button{min-height:43px;padding:10px}.job-filters .filter-grid{gap:10px}.workspace-empty{padding:28px 18px}.memory-page>.metrics>.metric{padding:14px 9px}.metric small{font-size:13px}
 }
-@media(max-width:520px){.top-left{flex:1 1 100%}.top-actions{width:100%;justify-content:space-between}.page-actions{justify-content:flex-start}.global-actions{margin-left:0!important}.job-search-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.job-search-main>.button{grid-column:1/-1}.job-filters[open]{flex-basis:100%}.jobs-source{font-size:13px}.workspace-empty h2{font-size:21px}.resource-data{grid-template-columns:1fr 1fr}.resource-data>.button{grid-column:1/-1;justify-self:start}.memory-page .facts>.fact .actions{flex-wrap:wrap}.metrics .metric-symbol{display:none}.applications-page>.board{grid-template-columns:1fr}.applications-page>.board>.lane{grid-column:1/-1}.dashboard-v3 .resume-head-actions>.button{min-height:36px;padding:7px 9px}.goal-art{display:none}}
+@media(max-width:520px){.top-left{flex:1 1 100%}.top-actions{width:100%;justify-content:space-between}.page-actions{justify-content:flex-start}.global-actions{margin-left:0!important}.job-search-main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.job-search-main>.button{grid-column:1/-1}.job-filters[open]{flex-basis:100%}.jobs-source{font-size:13px}.workspace-empty h2{font-size:21px}.resource-data{grid-template-columns:1fr 1fr}.resource-data>.button{grid-column:1/-1;justify-self:start}.memory-page .facts>.fact .actions{flex-wrap:wrap}.metrics .metric-symbol{display:none}.dashboard-v3 .resume-head-actions>.button{min-height:36px;padding:7px 9px}.goal-art{display:none}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 
 /* Application register and explicit assistant lifecycle. No duplicate placeholder panels. */
