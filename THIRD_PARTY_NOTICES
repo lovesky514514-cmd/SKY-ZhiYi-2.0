@@ -1,0 +1,43 @@
+SKY 职忆 2.0 第三方声明
+
+原项目 SKY 职忆采用 MIT，保留仓库 LICENSE。
+
+简历工坊浏览器依赖
+- docx 9.6.1，MIT。用于生成可编辑的 Word 文档。
+- fflate 0.8.2，MIT。用于在浏览器内解压并读取 DOCX 正文。
+- PDF.js（pdfjs-dist）5.6.205，Apache-2.0。用于本地 PDF 文字提取。
+  随构建保留发行包许可证和 CMap、字体子目录内的版权声明。
+- Playwright 1.62.1，Apache-2.0。仅用于本地与测试环境浏览器验收。
+- Noto Serif SC（@fontsource/noto-serif-sc）5.3.1，SIL OFL 1.1。用于中文衬线模板。
+  原版权文本随构建保存在 resume-studio/vendor/noto-serif/LICENSE.txt。
+
+精确版本和传递依赖以 package-lock.json 为准。构建保留直接依赖许可证，
+并在 resume-studio/vendor/licenses 下保留 docx 及其依赖附带的声明。
+分发浏览器 vendor 目录时必须包含这些文件。
+
+九个参考项目的提交、源码位置及许可证检查见 docs/third-party-reuse.md。
+本项目未分发它们的源码、模板、提示词、字体或示例资产。
+
+精选模板 CSS 及布局改编自 yanliudesign/resume-builder-skill，来源见 docs/curated-template-provenance.md。
+
+MIT License
+
+Copyright (c) 2026 yanliudesign
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

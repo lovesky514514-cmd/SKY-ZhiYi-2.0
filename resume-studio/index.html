@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f6fb">
+  <title>简历工坊 · SKY 职忆</title>
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./vendor/noto-serif/font.css">
+  <link rel="stylesheet" href="./paper.css">
+  <link rel="stylesheet" href="./curated.css">
+</head>
+<body>
+  <header class="app-header">
+    <a class="brand" href="../" aria-label="返回 SKY 职忆工作台" title="返回工作台"><span class="brand-symbol"><img src="../assets/sky-brand-mark.png" alt=""></span><span>SKY 职忆</span></a>
+    <span class="head-rule" aria-hidden="true"></span>
+    <h1>简历工坊</h1>
+    <div class="header-document">
+      <label class="screen-reader" for="doc-title">简历名称</label>
+      <input id="doc-title" class="doc-title" type="text" maxlength="100">
+      <span id="sample-tag" class="sample-tag" hidden>示例</span>
+    </div>
+    <div class="header-actions">
+      <div class="history-actions">
+        <button id="undo" class="icon" data-icon="undo" aria-label="撤销" title="撤销 Ctrl+Z"></button>
+        <button id="redo" class="icon" data-icon="redo" aria-label="重做" title="重做 Ctrl+Shift+Z"></button>
+      </div>
+      <button id="preview" aria-pressed="false"><span data-icon="eye"></span><span id="preview-label">预览</span></button>
+      <details class="menu" id="export-menu">
+        <summary class="primary"><span data-icon="download"></span>导出<span data-icon="down"></span></summary>
+        <div class="menu-body">
+          <button data-export="pdf">PDF · A4</button>
+          <button data-export="word">Word · DOCX</button>
+          <button data-export="text">下载纯文本</button>
+          <button data-export="copy">复制文本</button>
+          <button data-export="json">JSON 备份</button>
+        </div>
+      </details>
+      <details class="menu" id="more-menu">
+        <summary class="icon" data-icon="more" aria-label="更多操作" title="更多操作"></summary>
+        <div class="menu-body">
+          <button id="theme" aria-label="切换界面主题"><span data-icon="moon"></span><span id="theme-label">深色外观</span></button>
+          <button id="save-now">保存简历 <kbd>Ctrl S</kbd></button>
+          <button id="show-documents">管理文档</button>
+        </div>
+      </details>
+    </div>
+  </header>
+  <div class="workspace" id="workspace" data-mobile="canvas">
+    <nav class="mobile-nav" aria-label="工作区">
+      <button data-mobile="outline">大纲</button><button data-mobile="canvas">画布</button><button data-mobile="inspector">工具</button>
+    </nav>
+    <div class="left-workspace">
+      <nav class="activity-rail" aria-label="简历工具">
+        <button data-left="documents" data-icon="document" aria-label="文档" title="文档"></button>
+        <button data-left="outline" data-icon="outline" aria-label="大纲" title="大纲"></button>
+        <button data-left="templates" data-icon="templates" aria-label="模板" title="模板"></button>
+        <button data-left="modules" data-icon="add" aria-label="添加模块" title="添加模块"></button>
+        <button data-left="materials" data-icon="memory" aria-label="经历素材" title="经历素材"></button>
+        <button id="history-open" data-icon="history" aria-label="版本" title="版本"></button>
+      </nav>
+      <aside id="outline-panel" class="panel outline-panel" aria-label="文档工具">
+        <div class="panel-title"><h2 id="left-title">文档大纲</h2><button class="icon desktop-toggle" data-collapse="outline" data-icon="panels" aria-label="折叠左面板" title="折叠左面板"></button></div>
+        <section id="left-documents" hidden>
+          <label class="screen-reader" for="doc-picker">选择简历</label><select id="doc-picker"></select>
+          <div class="quick-actions">
+            <button id="new-doc">新建简历</button><button id="import-open">导入材料</button>
+          </div>
+          <button class="example-action" id="sample">载入示例</button>
+        </section>
+        <section id="left-outline">
+          <div id="outline"></div>
+          <button class="text-action" id="open-modules"><span data-icon="add"></span>添加栏目</button>
+        </section>
+        <section id="left-templates" hidden>
+          <p class="current-template" id="current-template"></p>
+          <div id="templates" class="template-grid"></div>
+          <button id="gallery-open" class="gallery-open"><span data-icon="templates"></span>全部版式</button>
+        </section>
+        <section id="left-modules" hidden><div id="section-options" class="module-list"></div></section>
+        <section id="left-materials" hidden>
+          <div id="local-materials"></div>
+          <button id="open-memory">从职业记忆选择</button>
+        </section>
+      </aside>
+    </div>
+    <main class="workbench" id="workbench">
+      <div class="canvas-toolbar">
+        <button class="icon desktop-toggle" id="expand-outline" data-collapse="outline" data-icon="panels" aria-label="展开大纲" hidden></button>
+        <button id="canvas-template" class="canvas-template" title="选择版式"><span data-icon="templates"></span><span id="canvas-template-name">瑞士编辑</span></button>
+        <div id="blank-actions" class="blank-actions" hidden><button id="blank-import">导入简历</button><button id="blank-sample">体验示例</button></div>
+        <span class="document-size">A4 · 210 × 297 mm</span>
+        <button class="icon desktop-toggle" id="expand-inspector" data-collapse="inspector" data-icon="panels" aria-label="展开工具" hidden></button>
+      </div>
+      <div class="canvas-stage" id="canvas-stage" tabindex="0" aria-label="A4 简历画布">
+        <div class="canvas" id="canvas"></div>
+      </div>
+      <footer class="canvas-footer">
+        <span class="save-state"><span data-icon="check"></span><span id="status" role="status">本地草稿</span></span>
+        <div class="footer-actions">
+          <span id="page-status">A4</span>
+          <label class="screen-reader" for="zoom">画布缩放</label>
+          <select id="zoom"><option value="fit">适应宽度</option><option value="page">适应页面</option><option value="0.65">65%</option><option value="0.8">80%</option><option value="1">100%</option><option value="custom">自定义</option></select>
+          <label class="zoom-custom" id="zoom-custom-wrap" hidden><span class="screen-reader">自定义缩放百分比</span><input id="zoom-custom" type="number" min="25" max="160" step="5" value="100"><span>%</span></label>
+        </div>
+      </footer>
+    </main>
+    <aside id="inspector-panel" class="panel inspector-panel" aria-label="编辑工具">
+      <div class="panel-title"><h2 id="inspector-title">排版设置</h2><button class="icon desktop-toggle" data-collapse="inspector" data-icon="panels" aria-label="折叠工具"></button></div>
+      <div class="tool-tabs" id="tool-tabs" role="group" aria-label="工具面板">
+        <button data-tool="style" aria-pressed="true">排版</button>
+        <button data-tool="assistant" aria-pressed="false">AI 协作</button>
+        <button data-tool="evidence" aria-pressed="false">证据</button>
+      </div>
+      <section id="tool-style">
+        <fieldset id="global-style"><legend>页面</legend>
+          <div class="style-palette"><span>主题色</span><div id="accent-swatches" class="swatches"></div></div>
+          <label class="range-row">正文字号 <output data-style-value="fontSize"></output><input data-style="fontSize" type="range" min="9" max="16" step=".5"></label>
+          <label class="range-row">行距 <output data-style-value="lineHeight"></output><input data-style="lineHeight" type="range" min="1.15" max="2" step=".01"></label>
+          <label class="range-row">页面留白 <output data-style-value="margin"></output><input data-style="margin" type="range" min="10" max="30" step="1"></label>
+          <button id="fit-page">优化为一页</button><p class="hint" id="fit-result" hidden></p>
+          <details class="settings-group"><summary>更多排版</summary>
+          <div class="property-grid">
+            <label>字体<select data-style="font"><option value="template">随版式</option><option value="sans">无衬线</option><option value="serif">衬线</option><option value="mono">等宽</option></select></label>
+            <label>布局<select data-style="layout"><option value="template">跟随模板</option><option value="single">单栏</option><option value="double">双栏</option></select></label>
+            <label>栏目间距 <small>mm</small><input data-style="gap" type="number" min="2" max="12" step=".5"></label>
+            <label>自选主题色<input data-style="accent" type="color"></label>
+            <label>正文色<input data-style="color" type="color"></label>
+          </div>
+          <label class="checkbox"><input data-style="blackAndWhite" type="checkbox">黑白版式</label>
+          </details>
+        </fieldset>
+        <button class="text-action" id="return-page" hidden>返回页面设置</button>
+        <fieldset id="field-format" hidden><legend id="field-heading">所选文字</legend>
+          <div class="inline-actions">
+            <button data-format="bold" aria-pressed="false">加粗</button>
+            <button data-format="italic" aria-pressed="false">斜体</button>
+            <button data-format="underline" aria-pressed="false">下划线</button>
+          </div>
+          <div class="property-grid">
+            <label>局部字号 <small>pt</small><input id="field-size" type="number" min="9" max="28" step=".5"></label>
+            <label>文字颜色<input id="field-color" type="color"></label>
+            <label>字体<select id="field-font"><option value="">随版式</option><option value="sans">无衬线</option><option value="serif">衬线</option><option value="mono">等宽</option></select></label>
+          </div>
+          <label>链接地址<input id="field-link" type="url" placeholder="https://"></label>
+        </fieldset>
+        <fieldset id="section-format" hidden><legend>所选栏目</legend>
+          <label>栏目间距 <small>mm</small><input id="section-gap" type="number" min="2" max="14" step=".5" placeholder="随页面"></label>
+          <label>标题样式<select id="section-heading"><option value="">随版式</option><option value="rule">分隔线</option><option value="plain">纯标题</option><option value="accent">浅色标题带</option></select></label>
+          <label>栏目区域<select id="section-region"><option value="">随栏目类型</option><option value="main">主栏</option><option value="side">副栏</option><option value="middle" hidden>刊物中栏</option><option value="edge" hidden>刊物右栏</option></select></label>
+        </fieldset>
+        <details id="photo-settings" class="settings-group photo-settings"><summary>照片</summary>
+          <label class="file-label">选择照片<input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+          <div class="property-grid">
+            <label>位置<select data-style="photoPosition"><option value="right">右侧</option><option value="left">左侧</option></select></label>
+            <label>宽度 <small>mm</small><input data-style="photoSize" type="number" min="16" max="40" step="1"></label>
+            <label>裁剪焦点<select data-style="photoCrop"><option value="center">居中</option><option value="top">靠上</option><option value="bottom">靠下</option></select></label>
+          </div>
+          <label class="checkbox"><input data-style="showPhoto" type="checkbox">在简历中显示照片</label>
+          <button id="clear-photo" hidden>移除照片</button>
+        </details>
+      </section>
+      <section id="tool-assistant" hidden>
+        <div class="selected-field" id="assistant-selection">在画布中选择文字</div>
+        <div id="suggestion" aria-live="polite"></div>
+        <label>改写方式<select id="rewrite-mode"><option value="polish">润色</option><option value="concise">精简</option><option value="professional">专业化</option><option value="tailor">岗位定制</option></select></label>
+        <label>生成方式<select id="rewrite-provider"><option value="local">本地规则</option></select></label>
+        <label id="rewrite-instructions" hidden>改写要求<input id="rewrite-instruction" maxlength="500" placeholder="例如 保留技术术语，精简重复句"></label>
+        <label>长度目标 <small>字，可选</small><input id="rewrite-limit" type="number" min="10" max="2000" placeholder="不限"></label>
+        <details class="settings-group" id="job-options"><summary>岗位定制</summary><label>岗位要求<textarea id="job-description" rows="4" placeholder="粘贴职位描述"></textarea></label>
+        <div class="inline-actions"><button id="job-review">招聘者视角</button><button id="craft-draft">按证据生成草稿</button></div>
+        <div id="job-report" hidden></div>
+        </details>
+        <p id="cloud-notice" class="hint" hidden>点击生成后，仅发送所选文字、已关联的确认材料及本次岗位要求。</p>
+        <div class="inline-actions"><button class="primary" id="suggest">生成建议</button><button id="cancel-suggest" hidden>取消请求</button></div>
+        <div class="inline-actions assistant-review"><button id="whole-review" aria-expanded="false">整份简历检查</button></div>
+        <div id="whole-review-results" hidden></div>
+      </section>
+      <section id="tool-evidence" hidden>
+        <div id="evidence-view"></div>
+        <fieldset><legend>补充证据</legend>
+          <label>材料名称<input id="evidence-title" maxlength="160"></label>
+          <label>原文<textarea id="evidence-quote" rows="4"></textarea></label>
+          <label>来源链接<input id="evidence-url" type="url" placeholder="https://"></label>
+          <label class="checkbox"><input id="evidence-confirmed" type="checkbox">我已核对材料原文</label>
+          <div class="inline-actions"><button id="add-evidence">保存材料</button><button id="memory-open">从职业记忆选择</button></div>
+        </fieldset>
+      </section>
+    </aside>
+  </div>
+  <dialog id="gallery-dialog" class="gallery-dialog" aria-labelledby="gallery-title">
+    <div class="dialog-title"><div><h2 id="gallery-title">模板库</h2><p>用同一份示例履历比较不同版式。</p></div><button type="button" class="icon" id="gallery-close" data-icon="close" aria-label="关闭模板库"></button></div>
+    <div id="gallery-filters" class="gallery-filters" aria-label="按用途筛选"></div>
+    <div id="gallery-cards" class="gallery-cards"></div>
+    <section id="template-detail" hidden>
+      <div class="template-detail-bar"><button id="gallery-back">返回模板库</button><h3 id="detail-title"></h3><button id="detail-apply" class="primary">应用版式</button></div>
+      <div id="detail-preview" class="detail-preview"></div>
+    </section>
+  </dialog>
+  <dialog id="style-value-dialog" aria-labelledby="style-value-title"><form method="dialog">
+    <div class="dialog-title"><h2 id="style-value-title">所选文字</h2><button value="cancel" aria-label="关闭" data-icon="close"></button></div>
+    <label id="inline-value-label">链接<input id="inline-value"></label>
+    <div class="inline-actions"><button type="button" id="inline-clear">清除</button><button type="button" id="inline-apply" class="primary">应用</button></div>
+  </form></dialog>
+  <dialog id="import-dialog" aria-labelledby="import-title"><form method="dialog">
+    <div class="dialog-title"><h2 id="import-title">导入到新简历</h2><button value="cancel" aria-label="关闭">×</button></div>
+    <label class="file-label">选择文件<input id="import-file" type="file" accept=".json,.txt,.md,.markdown,.pdf,.docx"></label>
+    <label>或粘贴简历与经历<textarea id="import-paste" rows="6"></textarea></label>
+    <p id="import-status" role="status"></p><pre id="import-preview" hidden></pre>
+    <div class="inline-actions"><button type="button" id="parse-import">预览导入</button><button class="primary" type="button" id="confirm-import" disabled>确认导入</button></div>
+  </form></dialog>
+  <dialog id="history-dialog" aria-labelledby="history-title"><form method="dialog">
+    <div class="dialog-title"><h2 id="history-title">版本与副本</h2><button value="cancel" aria-label="关闭">×</button></div>
+    <label>版本名称<input id="version-name" maxlength="100" placeholder="例如 春招投递版"></label>
+    <div class="inline-actions"><button type="button" id="save-version" class="primary">保存版本</button>
+      <button type="button" id="duplicate-doc">复制简历</button><button type="button" id="delete-doc">删除简历</button></div>
+    <div id="version-list"></div>
+  </form></dialog>
+  <dialog id="memory-dialog" aria-labelledby="memory-title"><form method="dialog">
+    <div class="dialog-title"><h2 id="memory-title">职业记忆</h2><button value="cancel" aria-label="关闭">×</button></div>
+    <p><a href="../">前往工作台职业记忆库确认或补充事实</a></p><div id="memory-list"></div>
+  </form></dialog>
+  <dialog id="craft-dialog" aria-labelledby="craft-title"><form method="dialog">
+    <div class="dialog-title"><h2 id="craft-title">核对岗位草稿</h2><button value="cancel" aria-label="关闭">×</button></div>
+    <p>正文直接取自已核对的材料。请检查哪些内容适用于本次投递。</p>
+    <div id="craft-sources"></div>
+    <pre id="craft-preview"></pre>
+    <p id="craft-layout" role="status"></p>
+    <button type="button" class="primary" id="create-crafted-draft">另存为新简历</button>
+  </form></dialog>
+  <dialog id="mobile-edit" aria-labelledby="mobile-edit-title"><form method="dialog">
+    <div class="dialog-title"><h2 id="mobile-edit-title">编辑字段</h2><button value="cancel" aria-label="关闭">×</button></div>
+    <label>字段内容<textarea id="mobile-edit-value" rows="5"></textarea></label>
+    <div class="inline-actions"><button class="primary" id="mobile-save" type="button">保存修改</button></div>
+  </form></dialog>
+  <script type="module" src="./studio.mjs"></script>
+</body>
+</html>

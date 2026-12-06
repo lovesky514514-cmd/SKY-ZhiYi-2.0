@@ -1,0 +1,178 @@
+.paper {
+  --paper-name:28pt; --paper-title:13pt; --paper-entry:11pt; --paper-small:9.25pt;
+  --paper-subtle:#505f57; --paper-wash:color-mix(in srgb,var(--paper-accent) 7%,white);
+  --paper-serif:"Noto Serif SC","Noto Serif CJK SC","Songti SC",SimSun,Georgia,serif;
+  width:210mm;height:297mm;padding:var(--paper-margin);position:relative;
+  background:#fff;color:var(--paper-text);font:var(--paper-font-size)/var(--paper-line) var(--paper-font);
+  box-shadow:0 10px 34px #203b2924,0 1px 4px #2436291c;zoom:var(--zoom,1);overflow-wrap:anywhere;
+}
+.paper.oversize {height:auto;min-height:297mm}
+.paper h2,.paper h3,.paper p,.paper .entry-body {white-space:pre-wrap}
+.paper .name {font-size:var(--paper-name);line-height:1.14;font-weight:720;letter-spacing:.018em}
+.resume-header {display:flex;align-items:flex-start;gap:4mm;position:relative;padding-bottom:5mm;
+  border-bottom:.32mm solid var(--paper-accent);margin-bottom:calc(var(--paper-gap) + 1mm)}
+.resume-header-text {flex:1;min-width:0}
+.paper .headline {margin-top:1.8mm;font-size:11.5pt;line-height:1.35;font-weight:650;color:var(--paper-accent)}
+.paper .contact {display:flex;align-items:baseline;flex-wrap:wrap;gap:.5mm 3.7mm;margin-top:2.1mm;font-size:var(--paper-small);color:var(--paper-subtle)}
+.paper a {color:inherit;text-underline-offset:.16em;text-decoration-thickness:.6px}
+.paper .photo,.paper .photo-target {width:var(--paper-photo);aspect-ratio:3/4;flex:none}
+.paper .photo {display:block;object-fit:cover;object-position:center var(--paper-crop)}
+.paper .photo-target {min-height:0;border:0;border-radius:0;padding:0}
+.paper .photo-target:hover {outline:1px solid #56816d;outline-offset:2px}
+.paper .photo.left,.paper .photo-target.left {order:-1}
+.resume-section {padding-bottom:var(--section-gap,var(--paper-gap))}
+.resume-section:last-child {padding-bottom:0}
+.resume-section > h2 {font-size:var(--paper-title);line-height:1.24;color:var(--paper-accent);font-weight:720;
+  border-bottom:.23mm solid #c7d2cb;margin-bottom:2.4mm;padding-bottom:.7mm}
+.resume-section[data-title-style=plain] > h2 {border:0;background:transparent;padding-inline:0}
+.resume-section[data-title-style=rule] > h2 {border-bottom:.23mm solid #a7bcb0;background:transparent;padding-inline:0}
+.resume-section[data-title-style=accent] > h2 {border:0;background:var(--paper-wash);padding:1mm 1.5mm}
+.resume-section[data-title-style] > h2::after {display:none}
+.resume-entry {position:relative}
+.resume-entry + .resume-entry {margin-top:2.7mm}
+.entry-meta {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3mm 2.9mm;align-items:baseline}
+.entry-title {font-size:var(--paper-entry);line-height:1.35;font-weight:710}
+.entry-subtitle {grid-column:1/-1;font-size:var(--paper-small);color:var(--paper-subtle)}
+.entry-date {grid-column:2;grid-row:1;justify-self:end;font-size:var(--paper-small);color:var(--paper-subtle);font-variant-numeric:tabular-nums;text-align:right}
+.entry-body {margin-top:.85mm;min-width:0}
+.entry-points {margin:.8mm 0 0;padding-left:4.3mm}
+.entry-points li {margin:0;padding-left:.6mm}
+.entry-points li+li {margin-top:.35mm}
+.entry-points li::marker {color:var(--paper-accent);font-size:.83em}
+.entry-points li.typed-point,.entry-points li.empty-point {list-style:none}
+.entry-points li.typed-point {text-indent:-3.1mm}
+.paper [contenteditable] {cursor:text;border-radius:1.5px;min-width:10px;caret-color:#20654d}
+.paper [contenteditable]:hover {outline:1px dashed #789f8b;outline-offset:1px}
+.paper [contenteditable]:focus {outline:1px solid #38785c;outline-offset:2px;background:#f3f8f3}
+.paper [contenteditable]:empty::before {content:attr(data-placeholder);color:#61736a;font-weight:400}
+.paper .has-content:not(:focus-within):not([data-editing]) [data-optional]:empty,
+.paper .resume-header:not(:focus-within) [data-optional]:empty {display:none}
+.paper .entry-tools {position:absolute;z-index:1;top:0;right:-29px;width:24px;min-height:23px;padding:0;
+  background:#eef5ee;border:0;color:#2b5845;opacity:0;pointer-events:none}
+.paper .entry-tools .ui-icon {width:15px;height:15px}
+.paper .resume-entry:hover .entry-tools,.paper .resume-entry:focus-within .entry-tools {opacity:1;pointer-events:auto}
+.two-columns .paper-flow {display:grid;align-items:start;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:8mm}
+.two-columns.side-left .paper-flow {grid-template-columns:minmax(0,1fr) minmax(0,2.2fr)}
+.two-columns.side-left .main-flow {grid-column:2;grid-row:1}
+.two-columns.side-left .side-flow {grid-column:1;grid-row:1}
+.two-columns .side-flow .entry-meta {display:flex;flex-direction:column;align-items:flex-start;gap:.65mm}
+.two-columns .side-flow .entry-date {text-align:left}
+.two-columns .side-flow .resume-section > h2 {font-size:12pt}
+.two-columns .main-flow,.two-columns .side-flow {min-width:0}
+
+.paper.editorial .name {font-family:var(--paper-serif);font-size:31pt;color:var(--paper-accent);letter-spacing:.045em}
+.editorial .resume-header {padding-bottom:7mm}
+.editorial .headline {color:var(--paper-text);font-size:12pt}
+.editorial .contact {margin-top:3mm}
+.editorial .resume-section > h2 {display:flex;align-items:center;gap:3.5mm;letter-spacing:.07em;border:0;padding-bottom:0}
+.editorial .resume-section > h2::after {content:"";height:.18mm;flex:1;background:#afc4b8}
+.editorial .resume-section[data-title-style=rule] > h2 {border-bottom:.23mm solid #afc4b8}
+.editorial .resume-section[data-kind=skills] .entry-body {background:var(--paper-wash);padding:2.2mm 3mm}
+.editorial .resume-entry + .resume-entry {margin-top:3.5mm}
+
+.paper.japanese {--paper-name:27pt;--paper-title:12pt;--paper-entry:11pt;--paper-subtle:#59594d}
+.japanese .resume-header {display:block;border:0;padding-left:5mm;padding-bottom:4mm}
+.japanese .resume-header:after {content:"";position:absolute;bottom:0;left:5mm;width:19mm;border-bottom:.27mm solid var(--paper-accent)}
+.japanese .name {font-family:var(--paper-serif);font-weight:550;letter-spacing:.095em}
+.japanese .headline {font-weight:500;color:var(--paper-subtle)}
+.japanese .photo,.japanese .photo-target {position:absolute;top:0;right:0}
+.japanese .photo.left,.japanese .photo-target.left {left:0;right:auto}
+.japanese .resume-header:has(.photo,.photo-target) .resume-header-text {width:calc(100% - var(--paper-photo) - 6mm)}
+.japanese .resume-header:has(.left) .resume-header-text {margin-left:calc(var(--paper-photo) + 4mm)}
+.japanese .resume-section > h2 {border:0;font-weight:600;letter-spacing:.12em}
+.japanese .resume-items {padding-left:5mm}
+.japanese .entry-date {font-size:9pt}
+
+.professional .resume-header {border-bottom:.48mm solid var(--paper-accent);padding-bottom:3mm}
+.professional .contact {padding-block:1.2mm;background:#f3f6f7;gap:.6mm 4mm;padding-inline:2.4mm}
+.professional .entry-meta {grid-template-columns:minmax(0,max-content) minmax(0,1fr) auto}
+.professional .entry-subtitle {grid-column:2;grid-row:1}
+.professional .entry-date {grid-column:3}
+
+.paper.compact {--paper-name:24pt;--paper-title:12.2pt;--paper-entry:10.6pt;--paper-small:9pt}
+.compact .resume-header {border:0;margin-bottom:4mm;padding-bottom:1mm}
+.compact .headline {margin-top:.6mm}
+.compact .contact {margin-top:1.2mm}
+.compact .resume-section > h2 {background:var(--paper-wash);border:0;padding:.8mm 1.65mm;margin-bottom:1.2mm}
+.compact .resume-entry + .resume-entry {margin-top:1.4mm}
+.compact .entry-points li+li {margin-top:0}
+
+.modern.side-right {background:linear-gradient(to right,#fff 65%,var(--paper-wash) 65%)}
+.modern .resume-header {border:0;margin-bottom:7mm;padding-bottom:2mm}
+.modern .name {font-size:30pt;letter-spacing:-.015em;color:var(--paper-accent)}
+.modern .resume-section > h2 {border-bottom:.45mm solid var(--paper-accent);width:max-content;max-width:100%;padding-bottom:.9mm}
+
+.academic .resume-header {text-align:center;align-items:center;border-top:.5mm solid var(--paper-accent);
+  border-bottom:.18mm solid var(--paper-accent);padding:3.5mm 0 3mm;margin-bottom:6mm}
+.academic .contact {justify-content:center}
+.academic .name {font-size:26pt;letter-spacing:.13em}
+.academic .headline {color:var(--paper-text)}
+.academic .resume-section > h2 {letter-spacing:.11em;font-weight:650;border-color:#768178}
+.academic .entry-subtitle {font-style:italic}
+
+.business .resume-header-text {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr);align-items:end}
+.business .name {color:var(--paper-accent);font-size:29pt}
+.business .headline {justify-self:end;text-align:right;color:var(--paper-subtle)}
+.business .contact {grid-column:1/-1;border-top:.22mm solid #bdccd4;padding-top:2mm;margin-top:2.6mm}
+.business .resume-section > h2 {border:0;padding-left:2.8mm;border-left:.95mm solid var(--paper-accent)}
+.business .entry-date {padding:0 1.1mm;background:var(--paper-wash)}
+
+.burgundy .name {font-family:var(--paper-serif);color:var(--paper-accent);font-size:31pt}
+.burgundy .resume-header {border-bottom:.65mm double var(--paper-accent);width:min(100%,178mm);padding-bottom:3mm}
+.burgundy .resume-section > h2 {color:var(--paper-accent);border-bottom:.65mm double #b7a4a8}
+.burgundy .entry-meta {grid-template-columns:30mm minmax(0,1fr)}
+.burgundy .entry-title,.burgundy .entry-subtitle {grid-column:2}
+.burgundy .entry-date {grid-column:1;justify-self:start;text-align:left}
+
+.nordic.side-left {background:linear-gradient(to right,var(--paper-wash) 34%,#fff 34%)}
+.nordic .resume-header {border:0;border-bottom:.3mm solid #a7bac4;align-items:center;padding-bottom:4mm}
+.nordic .name {font-size:30pt;letter-spacing:-.028em}
+.nordic .headline {font-weight:520;color:var(--paper-subtle)}
+.nordic .side-flow .resume-section > h2 {border:0;letter-spacing:.08em}
+.nordic .main-flow .resume-section > h2 {color:var(--paper-text)}
+
+.product .resume-header {border:0;min-height:22mm;padding:0 0 3mm}
+.product .name {font-size:31pt;letter-spacing:-.035em}
+.product .headline {font-size:13pt;font-weight:520}
+.product .contact-website {order:-1;font-weight:670;color:var(--paper-accent)}
+.product .resume-section > h2 {border:0;border-top:.38mm solid var(--paper-accent);padding:.95mm 0 0;margin-bottom:2mm}
+.product .resume-entry {padding-left:3mm}
+.product .entry-date {font-variant-numeric:tabular-nums}
+
+.paper.engineering {--paper-name:25pt;--paper-title:12pt;--paper-entry:11pt;--paper-small:9pt}
+.engineering .resume-header {border-bottom:.65mm solid var(--paper-accent);padding-bottom:3mm}
+.engineering .entry-meta {grid-template-columns:minmax(0,1fr) 32mm}
+.engineering .entry-date {font-family:Consolas,var(--paper-font);justify-self:stretch;text-align:right}
+.engineering .resume-section[data-kind=skills] .entry-body {padding:1.5mm 2mm;border:.25mm solid #c6d0ce}
+.engineering .resume-section[data-kind=projects] .resume-entry + .resume-entry {border-top:.2mm solid #d6dddb;padding-top:2mm}
+
+.paper.minimal {--paper-name:26pt;--paper-accent:#222522}
+.minimal .resume-header {border:0;padding-bottom:1.5mm}
+.minimal .headline {color:#252525;font-weight:520}
+.minimal .resume-section > h2 {border:0;border-top:.22mm solid #a5a5a5;padding-top:1.4mm}
+.monochrome {--paper-accent:#272727!important;--paper-text:#171717!important;--paper-wash:#f0f0f0;--paper-subtle:#444}
+.monochrome:not(.two-columns) {background:white}
+.monochrome .photo {filter:grayscale(1)}
+.monochrome .resume-header,.monochrome .resume-section > h2 {border-color:#aaa}
+.monochrome :is([style*="color"],.contact-website) {color:inherit!important}
+
+/* Preserve type size on long resumes and recover space between nearby rows. */
+.paper[data-density=long] .resume-entry + .resume-entry {margin-top:1.55mm}
+.paper[data-density=long] .entry-body {margin-top:.45mm}
+.paper[data-density=long] .entry-points {margin-top:0}
+.paper[data-density=long] .entry-points li+li {margin-top:0}
+
+@page {size:A4;margin:0}
+@media print {
+  html,body {display:block;height:auto;background:white}
+  body {print-color-adjust:exact}
+  .app-header,.left-workspace,.panel,.canvas-toolbar,.canvas-footer,.mobile-nav,dialog,.selection-tools {display:none!important}
+  .workspace,.workbench,.canvas-stage,.canvas {display:block;overflow:visible;min-width:0;width:auto;height:auto;padding:0;margin:0;background:white;visibility:visible!important}
+  .paper,.paper.oversize {height:auto;min-height:0;box-shadow:none;zoom:1;break-after:page;box-decoration-break:clone}
+  .paper.two-columns:not(.oversize) {min-height:296.6mm}
+  .paper:last-child {break-after:auto}
+  .resume-section > h2,.entry-meta {break-after:avoid}
+  .paper:not(.oversize) .resume-entry {break-inside:avoid}
+  .paper [contenteditable]:empty,.paper .entry-tools {display:none!important}
+  .paper [contenteditable] {background:transparent!important;outline:none!important}
+}

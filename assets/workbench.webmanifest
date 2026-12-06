@@ -1,0 +1,1 @@
+{"name": "SKY 职忆", "short_name": "SKY 职忆", "start_url": "../", "display": "standalone", "background_color": "#f3f6fb", "theme_color": "#f3f6fb", "icons": [{"src": "./logo_sky_zhiyi.png", "sizes": "any", "type": "image/png"}], "scope": "../"}
