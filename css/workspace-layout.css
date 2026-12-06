@@ -195,11 +195,11 @@ h2{font-size:21px}h3{font-size:17px}.small,small{font-size:14px}.badge{font-size
 /* Settings are native-style preference rows, not a full-height dashboard. */
 .settings-page{min-width:0}
 .settings-sheet{padding:0;overflow:hidden;background:var(--paper)}
-.setting-group{display:grid;grid-template-columns:minmax(144px,3fr) minmax(0,9fr);gap:24px;padding:22px 26px;align-items:start}
+.setting-group{display:block;padding:18px 26px 12px}
 .setting-group+.setting-group{border-top:1px solid var(--border)}
-.setting-group>h2{font-size:19px;line-height:1.45;margin:9px 0 0;font-weight:700}
+.setting-group>h2{font-size:19px;line-height:1.45;margin:0 0 6px;font-weight:700}
 .setting-rows{min-width:0}
-.setting-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;min-height:58px;padding:10px 0}
+.setting-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;min-height:50px;padding:7px 0}
 .setting-row+.setting-row{border-top:1px solid var(--border)}
 .setting-label{min-width:0}
 .setting-label h3{font-size:16px;font-weight:600;line-height:1.45;margin:0;overflow-wrap:anywhere}
@@ -214,7 +214,7 @@ h2{font-size:21px}h3{font-size:17px}.small,small{font-size:14px}.badge{font-size
 .setting-switch[aria-checked=true] .switch-track{background:#2865de}
 .setting-switch[aria-checked=true] .switch-track>span{transform:translateX(19px)}
 .setting-switch:focus-visible{outline:2px solid var(--primary);outline-offset:4px;border-radius:6px}
-@media(max-width:1100px){.setting-group{grid-template-columns:minmax(120px,2fr) minmax(0,5fr);gap:18px;padding:18px 22px}}
-@media(max-width:780px){.setting-group{grid-template-columns:1fr;gap:7px;padding:17px 18px}.setting-group>h2{margin:0 0 5px;font-size:18px}.setting-row{min-height:56px;gap:12px}}
+@media(max-width:1100px){.setting-group{padding:16px 22px 10px}}
+@media(max-width:780px){.setting-group{padding:16px 18px 10px}.setting-group>h2{margin:0 0 5px;font-size:18px}.setting-row{min-height:50px;gap:12px}}
 @media(max-width:390px){.setting-group{padding:15px 14px}.setting-row{gap:8px}.setting-control>.button{padding:7px 9px;font-size:14px}.setting-status{font-size:13px}.setting-label p{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.switch-track,.switch-track>span{transition:none}}
