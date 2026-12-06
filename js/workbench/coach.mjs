@@ -1,11 +1,11 @@
 // Adapted from StudyPlanner's spotlight coach interaction (not its application state).
 const key='sky_zhiyi_coach_v2';
 const steps=[
- ['#careerGoal','确定你的求职目标','设置目标岗位和城市，后续匹配会使用这些条件。'],
- ['#careerEvidence','建立职业档案','导入经历，逐条核对真实事实。确认后才会进入相关岗位简历。'],
- ['#careerJobs','收集岗位','粘贴真实招聘信息，再查看能力匹配和岗位要求。'],
+ ['#careerGoal [data-action=profile]','确定你的求职目标','设置目标岗位和城市，后续匹配会使用这些条件。'],
+ ['#careerEvidence [data-action=import-material]','建立职业档案','导入经历，逐条核对真实事实。确认后才会进入相关岗位简历。'],
+ ['#careerJobs [data-action=job-import]','收集岗位','粘贴真实招聘信息，再查看能力匹配和岗位要求。'],
  ['#careerDeadlines','跟进求职进度','将岗位加入投递记录，设置下一次重要日期。到期事项会出现在这里。'],
- ['#resumeManager','管理你的简历','在工作台编辑、复制、重命名或删除简历。简历工坊在独立页面提供完整编辑功能。']
+ ['#resumeManager [data-action=new-doc]','管理你的简历','在工作台编辑、复制、重命名或删除简历。简历工坊在独立页面提供完整编辑功能。']
 ];
 export function createCoach({navigate}) {
   const dialog=document.createElement('dialog');
