@@ -180,7 +180,7 @@ h2{font-size:21px}h3{font-size:17px}.small,small{font-size:14px}.badge{font-size
  .interview-page.has-session>.interview-layout{align-items:stretch;flex:1}
  .settings-layout{align-items:stretch}
  .memory-page{grid-template-rows:auto minmax(min-content,1fr);gap:var(--workspace-gap)}
- .dashboard-v3{height:100%;min-height:calc(100dvh - 98px);grid-template-rows:auto minmax(min-content,1fr) auto}
+ .dashboard-v3{height:100%;min-height:calc(100dvh - 98px);grid-template-rows:auto minmax(min-content,1fr) minmax(168px,auto)}
  .dashboard-v3 .resources-workspace .resource-section{flex:1}
 }
 @media(max-width:600px){.practice-row{grid-template-columns:28px minmax(0,1fr);gap:8px}.practice-row>.button{grid-column:2;justify-self:start}.practice-footer{justify-content:flex-start}}
