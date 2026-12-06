@@ -569,4 +569,4 @@ const coach=createCoach({navigate:()=>{ if(location.hash!=='#home')history.repla
 $('guideToggle').onclick=()=>coach.start();
 if(!dbError)coach.autoStart();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
-    navigator.serviceWorker.register('./workbench-worker.js', { scope: './' }).catch(() => { });
+    navigator.serviceWorker.register('./workbench-worker.js', { scope: './', updateViaCache: 'none' }).catch(() => { });

@@ -46,5 +46,16 @@ try{
  await page.goto(url);await page.locator('.coach-dialog[open]').waitFor();
  assert.equal(await page.locator('.coach-dialog').evaluate(el=>getComputedStyle(el,'::backdrop').backdropFilter),'none');
  await page.screenshot({path:'visual-qa/coach.png'});await page.locator('#coachSkip').click();await page.locator('.coach-dialog[open]').waitFor({state:'hidden'});await page.locator('#guideToggle').click();await page.locator('.coach-dialog[open]').waitFor();for(let n=0;n<5;n++)await page.locator('#coachNext').click();await page.locator('.coach-dialog[open]').waitFor({state:'hidden'});await page.close();
- console.log('PASS all 42 page/viewport checks, populated job list and coach');
+ const cached=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce',serviceWorkers:'allow'});
+ await cached.addInitScript(()=>localStorage.setItem('sky_zhiyi_coach_v2','1'));
+ const cachedPage=await cached.newPage();
+ await cachedPage.goto(url);
+ await cachedPage.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:45000});
+ await cachedPage.reload();
+ await cachedPage.locator('#resumeManager .resume-head-actions').waitFor();
+ const cachedLayout=await cachedPage.evaluate(async()=>{const head=document.querySelector('#resumeManager .section-head'),group=head.querySelector('.resume-head-actions'),[a,b]=group.querySelectorAll('button'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();const cache=await caches.open('sky-workbench-pages-12');return {gap:y.left-x.right,right:Math.abs(y.right-head.getBoundingClientRect().right),top:Math.abs(x.top-y.top),asset:Boolean(await cache.match(new URL('./css/workspace-layout.css?v=12',location.href).href)),script:Boolean(await cache.match(new URL('./js/workbench/app.mjs?v=12',location.href).href))};});
+ assert.ok(cachedLayout.gap>=0&&cachedLayout.gap<=10&&cachedLayout.right<=1&&cachedLayout.top<=1);assert.ok(cachedLayout.asset&&cachedLayout.script);
+ await cachedPage.screenshot({path:'visual-qa/resume-actions-cached.png',fullPage:true});
+ await cached.close();
+ console.log('PASS all 42 page/viewport checks, populated job list, coach and service worker controlled resume alignment');
 }finally{await browser.close();await new Promise(resolve=>server.close(resolve))}

@@ -80,7 +80,7 @@ h2{font-size:21px}h3{font-size:17px}.small,small{font-size:14px}.badge{font-size
 .dashboard-v3 .flow-arrow svg{width:17px;height:17px}
 .resource-section{padding:22px}.resource-section+.resource-section{border-top:1px solid var(--border)}.resource-section .section-head{margin-bottom:10px}
 .resource-data{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end;gap:10px}.resource-data>div{display:grid;gap:3px}.resource-data strong{font-size:28px;line-height:1.2;font-variant-numeric:tabular-nums}.resource-data span{font-size:14px;color:var(--muted)}
-.dashboard-v3 .career-resumes{grid-column:1/-1;grid-row:auto}.dashboard-v3 .career-resumes .section-head{justify-content:space-between;align-items:center}.resume-head-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;flex-wrap:wrap}
+.dashboard-v3 .career-resumes{grid-column:1/-1;grid-row:auto}.dashboard-v3 .career-resumes .section-head{display:flex;justify-content:flex-start;align-items:center;gap:10px}.dashboard-v3 .career-resumes .section-head>h2{margin-right:auto}.resume-head-actions{display:flex;gap:8px;align-items:center;justify-content:flex-end;margin-left:auto;flex-wrap:wrap;flex:0 0 auto;max-width:100%}.dashboard-v3 .career-resumes .section-head>.button:first-of-type{margin-left:auto}
 .dashboard-v3 .career-resumes .resume-zero{display:block;padding:10px 0;color:var(--muted);font-size:15px}
 .dashboard-v3 .resume-record{padding:12px 0}.dashboard-v3 .deadline-row{padding:9px 0}
 /* Archive is a document list, not a grid of nested cards. */
