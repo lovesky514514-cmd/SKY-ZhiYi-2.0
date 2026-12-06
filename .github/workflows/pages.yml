@@ -25,6 +25,19 @@ jobs:
           test -f index.html
           test -f resume-studio/index.html
           test ! -f SKY_ZhiYi_2.0_GitHub_Pages.zip
+      - name: Install browser QA dependencies
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+      - name: Browser visual and layout regression
+        run: node tests/browser-layout.mjs
+      - name: Archive actual browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-qa
+          path: visual-qa/
+          if-no-files-found: ignore
       - name: Build directly from source
         run: |
           mkdir _site
