@@ -40,3 +40,10 @@ export function drawQuestions(previous=[],random=Math.random){
   return {category,question,hint};
  });
 }
+
+export function topicQuestions(category,random=Math.random){
+ const items=groups.find(g=>g[0]===category)?.[1]||[];
+ const rows=items.map(([question,hint])=>({category,question,hint}));
+ for(let i=rows.length-1;i>0;i--){const j=Math.max(0,Math.min(i,Math.floor(random()*(i+1))));[rows[i],rows[j]]=[rows[j],rows[i]];}
+ return rows;
+}

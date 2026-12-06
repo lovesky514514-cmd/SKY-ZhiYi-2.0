@@ -1,7 +1,7 @@
 import {openCareerMemory, memoryStatusLabel} from './career-memory.mjs';
 import {draftFromCareerFacts} from './career-handoff.mjs';
 import {
-  addInlineFormat, addSection, allFields, duplicateItem, fieldById, newResume, plainText, sampleResume, sectionLabels,
+  addInlineFormat, addSection, allFields, duplicateItem, fieldById, newResume, plainText, sectionLabels,
   moveEntry, removeEntry, setFormatting, setSectionStyle, setStyle, templates, updateField
 } from './document.mjs';
 import {openStudio} from './store.mjs';
@@ -892,7 +892,6 @@ for (const command of $$('[data-left]')) command.addEventListener('click',() => 
 for (const icon of $$('[data-icon]')) icon.append(drawIcon(icon.dataset.icon));
 act('open-modules',() => setLeft('modules'));
 act('blank-import',() => $('import-open').click());
-act('blank-sample',() => $('sample').click());
 act('open-memory',() => $('memory-open').click());
 act('show-documents',() => {$('more-menu').open=false;setLeft('documents');});
 act('save-now',() => {store.save();$('more-menu').open=false;});
@@ -942,7 +941,6 @@ act('preview', () => { preview = !preview; render(); });
 act('undo', () => { if (store.undo()) render(); });
 act('redo', () => { if (store.redo()) render(); });
 act('new-doc', () => { controller.run('resume.create'); docChanged(); });
-act('sample', () => { store.add(sampleResume()); docChanged(); setLeft('templates'); if (matchMobile.matches) setMobile('canvas'); });
 act('history-open', () => { renderHistory(); $('history-dialog').showModal(); });
 act('save-version', () => {
   const input = $('version-name');
@@ -1064,9 +1062,7 @@ try {
   if (handoff) {
     sessionStorage.removeItem('sky_zhiyi_studio_handoff');
     const value = JSON.parse(handoff);
-    if (value.kind === 'sample') {
-      store.add(sampleResume());
-    } else if (value.kind === 'open') {
+    if (value.kind === 'open') {
       if (!store.documents.some(row => row.id === value.id)) throw Error('简历已删除或不存在');
       store.load(value.id);
     } else if (value.kind === 'new') {

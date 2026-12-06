@@ -159,7 +159,15 @@ h2{font-size:21px}h3{font-size:17px}.small,small{font-size:14px}.badge{font-size
 .practice-category{color:var(--muted);font-size:14px}
 .practice-footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:18px;margin-top:auto}
 .practice-setup>h2{margin-bottom:20px}.practice-categories{border-top:1px solid var(--border);padding-top:22px;margin-top:22px}
-.practice-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 8px;margin-top:16px;color:var(--muted);font-size:15px}
+.practice-topics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:14px}
+.practice-topics>.button{justify-content:flex-start;min-width:0;white-space:normal;text-align:left;padding:10px 8px;background:transparent;border:0;border-bottom:1px solid var(--border);border-radius:0;font-size:15px}
+.practice-topics>.button:hover{color:var(--primary);background:var(--soft)}
+.practice-history{margin-top:auto;padding-top:20px;border-top:1px solid var(--border)}
+.practice-categories{margin-bottom:22px}.practice-history .section-head{margin-bottom:14px}
+.practice-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
+.practice-stats>div{display:grid;gap:5px}.practice-stats strong{font-size:30px;line-height:1.1;font-variant-numeric:tabular-nums}.practice-stats span{font-size:14px;color:var(--muted)}
+.practice-history-empty{margin:0;font-size:15px}.practice-history .recent-task{padding:10px 0}
+@media(max-width:520px){.practice-topics>.button{font-size:14px;padding-inline:4px}}
 @media(min-width:1101px){
  .shell{padding-bottom:20px;align-items:start}
  .body-shell{min-height:calc(100dvh - 40px)}

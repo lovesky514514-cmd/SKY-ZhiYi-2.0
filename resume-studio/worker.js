@@ -1,10 +1,10 @@
 import {catalog} from './templates.mjs';
-const version = 'sky-resume-studio-pages-2';
+const version = 'sky-resume-studio-pages-3';
 const scope = self.registration.scope;
 const required = ['./', 'index.html', 'studio.css', 'paper.css', 'studio.mjs', 'document.mjs', 'store.mjs',
   'canvas.mjs', 'outline.mjs', 'assistant.mjs', 'controller.mjs', 'files.mjs', 'icons.mjs', 'templates.mjs', 'curated-templates.mjs',
   'curated.css', 'gallery.mjs', 'career-memory.mjs', 'career-handoff.mjs'];
-const optional = ['../assets/sky-brand-mark.png', 'vendor/docx.js', 'vendor/fflate.mjs', 'vendor/pdf.mjs', 'vendor/pdf.worker.mjs','vendor/noto-serif/font.css',
+const optional = ['../assets/sky-brand-mark.png', '../assets/logo_sky_zhiyi.png', 'vendor/docx.js', 'vendor/fflate.mjs', 'vendor/pdf.mjs', 'vendor/pdf.worker.mjs','vendor/noto-serif/font.css',
   ...Object.values(catalog).map(template => 'template-thumbnails/' + template.slug + '.png')];
 
 self.addEventListener('install', event => {
