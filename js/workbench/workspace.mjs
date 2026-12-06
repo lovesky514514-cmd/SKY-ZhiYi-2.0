@@ -1,4 +1,5 @@
 import { normalizeJob, mergeJobs, statuses, day, matchJob, searchJobs } from './jobs.mjs';
+import { classifyTask } from './tiny-intent.mjs';
 export const KEY = 'sky_zhiyi_workbench_v2';
 const clone = x => structuredClone(x), now = () => new Date().toISOString();
 const blank = () => ({ schema: 1, revision: 0, preferences: { role: '', city: '', degree: '', major: '', gradYear: '', name: '', employment: '', salary: '', weightSkill: '35', weightProject: '30', weightBackground: '20', weightPreference: '15' }, jobs: [], applications: [], sessions: [], tasks: [] });
@@ -82,14 +83,12 @@ export function makeInterview(target, facts, job = null) {
 }
 export function feedback(answer) { const s = String(answer).trim(); return [s.length < 70 ? '回答较短，补充必要的背景和个人行动。' : '篇幅已有一定细节，检查是否存在冗余。', /我|本人|负责|实现|完成/.test(s) ? '已包含行动表达，核对是否明确个人贡献。' : '建议明确你本人具体做了什么。', /结果|验证|测试|交付|最终|复盘/.test(s) ? '已提及结果或验证，确认是否有真实证据。' : '建议补充可验证的结果或反思，不要编造数字。']; }
 // Deterministic local planner. It routes tasks without pretending to be an LLM.
-export function planTask(instruction) { const s = String(instruction).trim(); if (!s)
-    throw Error('请输入任务'); const kinds = []; if (/记忆|档案|经历|证据|简历|匹配|面试|推荐|找|岗位/.test(s))
-    kinds.push('memory'); if (/找|搜|匹配|推荐|岗位|工作|实习/.test(s))
-    kinds.push('jobs'); if (/简历|resume/i.test(s))
-    kinds.push('resume'); if (/面试|interview/i.test(s))
-    kinds.push('interview'); if (/投递|申请|收藏/.test(s))
-    kinds.push('application'); if (!kinds.length)
-    throw Error('本地助手支持职业经历、岗位搜索、简历、面试和投递准备任务'); return { instruction: s.slice(0, 1000), steps: [...new Set(kinds)].map(kind => ({ kind, status: 'pending' })), status: 'pending', cursor: 0 }; }
+export function planTask(instruction) {
+    const s=String(instruction).trim();if(!s)throw Error('请输入任务');
+    const {kinds,planner}=classifyTask(s);
+    if(!kinds.length)throw Error('未识别求职意图，请选择经历、岗位、简历、面试或投递任务。');
+    return {instruction:s.slice(0,1000),planner,steps:kinds.map(kind=>({kind,status:'pending'})),status:'pending',cursor:0};
+}
 export function runTask(task, { memory, jobs, profile, query }) { const t = clone(task); for (const step of t.steps) {
     if (['done', 'delegated'].includes(step.status))
         continue;

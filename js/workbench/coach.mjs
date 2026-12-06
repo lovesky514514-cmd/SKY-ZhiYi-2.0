@@ -39,7 +39,7 @@ export function createCoach({navigate}) {
     position();requestAnimationFrame(()=>{if(token===generation)position()});
   }
   function start(){
-    if(dialog.open)return;restoreFocus=document.activeElement;navigate();index=0;dialog.showModal();show();q('#coachNext').focus({preventScroll:true});
+    if(dialog.open)return;restoreFocus=document.activeElement;navigate();document.getElementById('content')?.getAnimations().forEach(a=>a.cancel());document.getElementById('pageTitle')?.getAnimations().forEach(a=>a.cancel());index=0;dialog.showModal();show();q('#coachNext').focus({preventScroll:true});
   }
   q('#coachNext').onclick=()=>{if(index===steps.length-1)finish();else{index++;show()}};
   q('#coachBack').onclick=()=>{if(index){index--;show()}};
