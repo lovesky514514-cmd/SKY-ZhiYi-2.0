@@ -26,7 +26,7 @@ export function openStudio(storage, onSave = () => {}) {
   } catch {
     initialIssue = '本地工作区无法读取。请先导出当前内容，检查浏览器存储后再保存。';
   }
-  if (!database?.documents.length) {
+  if (!database) {
     let migrated;
     try {
       const old = storage.getItem(legacyKey);
@@ -34,11 +34,11 @@ export function openStudio(storage, onSave = () => {}) {
     } catch {
       initialIssue ||= '旧版草稿读取失败。原数据仍在浏览器中。';
     }
-    const document = migrated ?? newResume();
-    database = {version: 1, active: document.id, migrated: Boolean(migrated), documents: [{document, versions: []}]};
+    database = {version: 1, active: migrated?.id ?? null, migrated: Boolean(migrated), documents: migrated ? [{document: migrated, versions: []}] : []};
   }
-  let active = database.documents.find(entry => entry.document.id === database.active) ?? database.documents[0];
-  database.active = active.document.id;
+  const scratch = () => ({document: newResume(), versions: []});
+  let active = database.documents.find(entry => entry.document.id === database.active) ?? database.documents[0] ?? scratch();
+  database.active = database.documents.includes(active) ? active.document.id : null;
   let undo = [];
   let redo = [];
   let group = null;
@@ -67,6 +67,7 @@ export function openStudio(storage, onSave = () => {}) {
     next.revision = active.document.revision + 1;
     next.updatedAt = new Date().toISOString();
     active.document = next;
+    if (!database.documents.includes(active)) { database.documents.push(active); database.active = next.id; }
     save();
   }
 
@@ -119,15 +120,22 @@ export function openStudio(storage, onSave = () => {}) {
 
   function deleteDocument(id) {
     const index = database.documents.findIndex(row => row.document.id === id);
-    if (index < 0) return;
+    if (index < 0) return false;
+    const previous = { documents: database.documents.slice(), active, activeId: database.active, undo, redo, group };
     const [removed] = database.documents.splice(index, 1);
     if (removed === active) {
-      if (!database.documents.length) add(newResume());
-      else begin(database.documents[Math.min(index, database.documents.length - 1)]);
-    } else save();
+      active = database.documents[Math.min(index, database.documents.length - 1)] ?? scratch();
+      database.active = database.documents.includes(active) ? active.document.id : null;
+      undo = []; redo = []; group = null;
+    }
+    if (save()) return true;
+    database.documents = previous.documents; active = previous.active; database.active = previous.activeId;
+    undo = previous.undo; redo = previous.redo; group = previous.group;
+    return false;
   }
 
   function version(title) {
+    if (!database.documents.includes(active)) { database.documents.push(active); database.active = active.document.id; }
     active.versions.unshift({id: docId(), title, document: structuredClone(active.document)});
     return save();
   }
@@ -138,6 +146,27 @@ export function openStudio(storage, onSave = () => {}) {
     return apply(draft => Object.assign(draft, structuredClone(version.document)));
   }
 
+  function renameDocument(id, title) {
+    const entry = database.documents.find(row => row.document.id === id);
+    title = String(title ?? '').trim().slice(0, 160);
+    if (!entry || !title) throw Error('请选择简历并填写名称');
+    const before = entry.document;
+    entry.document = {...before, title, revision: before.revision + 1, updatedAt: new Date().toISOString()};
+    if (save()) return true;
+    entry.document = before;
+    return false;
+  }
+  function duplicateDocument(id) {
+    const entry = database.documents.find(row => row.document.id === id);
+    if (!entry) throw Error('简历不存在');
+    const document = readDocument(structuredClone(entry.document));
+    document.id = docId(); document.title = (document.title + ' · 副本').slice(0,160);
+    document.revision = 0; document.updatedAt = new Date().toISOString();
+    database.documents.push({document, versions: []});
+    if (save()) return document;
+    database.documents.pop();
+    return null;
+  }
   return {
     get document() { return active.document; },
     get documents() { return database.documents.map(entry => entry.document); },
@@ -145,7 +174,7 @@ export function openStudio(storage, onSave = () => {}) {
     get canUndo() { return undo.length > 0; },
     get canRedo() { return redo.length > 0; },
     get dirty() { return dirty; },
-    initialIssue, migrated: database.migrated, save, apply, add, load, deleteDocument, version, restore,
+    initialIssue, migrated: database.migrated, save, apply, add, load, deleteDocument, renameDocument, duplicateDocument, version, restore,
     closeGroup() { group = null; },
     undo() { return step(undo, redo); },
     redo() { return step(redo, undo); },

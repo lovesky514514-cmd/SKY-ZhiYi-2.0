@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {openStudio,storageKey} from '../resume-studio/store.mjs';
+import {newResume} from '../resume-studio/document.mjs';
+import {careerFlow} from '../js/workbench/career-flow.mjs';
+const storage=()=>{const m=new Map();return{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)}};
+test('empty workspace does not persist a ghost document',()=>{const s=storage(),st=openStudio(s);assert.equal(st.documents.length,0);assert.equal(st.save(),true);assert.equal(openStudio(s).documents.length,0)});
+test('delete last document and reload',()=>{const s=storage(),st=openStudio(s),d=st.add(newResume());assert.equal(st.deleteDocument(d.id),true);assert.equal(JSON.parse(s.getItem(storageKey)).active,null);assert.equal(openStudio(s).documents.length,0)});
+test('editing a blank scratch creates exactly one document',()=>{const s=storage(),st=openStudio(s);st.apply(d=>{d.title='测试'});assert.equal(st.documents.length,1);st.apply(d=>{d.title='改名'});assert.equal(st.documents.length,1);assert.equal(openStudio(s).documents[0].title,'改名')});
+test('rename and duplicate do not alter original identity or historical data',()=>{const s=storage(),st=openStudio(s),d=st.add(newResume());st.version('原始');assert.equal(st.renameDocument(d.id,'岗位简历'),true);const c=st.duplicateDocument(d.id);assert.notEqual(c.id,d.id);assert.equal(c.title,'岗位简历 · 副本');assert.equal(st.versions.length,1);assert.equal(openStudio(s).documents.length,2)});
+test('delete other document preserves active one',()=>{const s=storage(),st=openStudio(s),a=st.add(newResume()),b=st.add(newResume());assert.equal(st.deleteDocument(a.id),true);assert.equal(st.document.id,b.id);assert.equal(openStudio(s).documents.length,1)});
+test('stale deletion refuses overwrite and rolls back',()=>{const s=storage(),a=openStudio(s),d=a.add(newResume()),b=openStudio(s);b.renameDocument(d.id,'新名称');assert.equal(a.deleteDocument(d.id),false);assert.equal(a.documents.length,1);assert.equal(openStudio(s).documents[0].title,'新名称')});
+test('failed delete and duplicate roll back when storage fails',()=>{const s=storage(),a=openStudio(s),d=a.add(newResume());s.setItem=()=>{throw Error('storage failed')};assert.equal(a.deleteDocument(d.id),false);assert.equal(a.duplicateDocument(d.id),null);assert.equal(a.documents.length,1)});
+test('career next action follows actual records',()=>{const d={preferences:{},applications:[],sessions:[]};assert.equal(careerFlow(d,[],[],[]).next.action,'profile');d.preferences.role='工程师';assert.equal(careerFlow(d,[],[],[]).next.page,'memory');assert.equal(careerFlow(d,[{status:'pending'}],[],[]).next.action,'pending-facts');assert.equal(careerFlow(d,[{status:'confirmed'}],[],[]).next.action,'job-import')});
+test('overdue application takes priority; terminal records excluded',()=>{const d={preferences:{},applications:[{status:'面试',date:'2026-01-01'},{status:'录用',date:'2025-01-01'}],sessions:[]};const m=careerFlow(d,[],[],[],new Date('2026-02-01T12:00:00Z'));assert.equal(m.next.page,'applications');assert.equal(m.dates.length,1);assert.equal(m.dates[0].overdue,true)});

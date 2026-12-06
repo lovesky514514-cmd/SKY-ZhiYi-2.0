@@ -1,5 +1,5 @@
 import {catalog} from './templates.mjs';
-const version = 'sky-resume-studio-pages-1';
+const version = 'sky-resume-studio-pages-2';
 const scope = self.registration.scope;
 const required = ['./', 'index.html', 'studio.css', 'paper.css', 'studio.mjs', 'document.mjs', 'store.mjs',
   'canvas.mjs', 'outline.mjs', 'assistant.mjs', 'controller.mjs', 'files.mjs', 'icons.mjs', 'templates.mjs', 'curated-templates.mjs',

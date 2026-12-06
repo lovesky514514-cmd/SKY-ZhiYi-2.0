@@ -130,7 +130,10 @@ function render() {
     item.value = row.id;
     return item;
   }));
+  if (!store.documents.some(row => row.id === doc.id)) { const item = node('option', '', '未保存的新简历'); item.value = doc.id; select.prepend(item); }
   select.value = doc.id;
+  $('delete-current-doc').disabled = !store.documents.some(row => row.id === doc.id);
+  $('delete-doc').disabled = $('delete-current-doc').disabled;
   renderOutline($('outline'), doc, {apply, jump, selected: activeField});
   updatePageControls();
   gallery.refresh();
@@ -948,9 +951,15 @@ act('save-version', () => {
   renderHistory();
 });
 act('duplicate-doc', () => { store.duplicate(); docChanged(); $('history-dialog').close(); });
-act('delete-doc', () => {
-  if (confirm('删除这份简历及其历史版本？')) { store.deleteDocument(active().id); docChanged(); $('history-dialog').close(); }
-});
+function deleteCurrentDocument() {
+  if (!confirm('删除这份简历及其历史版本？已导出的文件和投递历史不会被删除。')) return;
+  if (!store.deleteDocument(active().id)) { status('删除失败：工作区已变化或存储不可用，请刷新后重试。', true); return; }
+  if ($('history-dialog').open) $('history-dialog').close();
+  if (!store.documents.some(row => row.kind === 'personal')) { location.assign('../#home'); return; }
+  docChanged();
+}
+act('delete-doc', deleteCurrentDocument);
+act('delete-current-doc', deleteCurrentDocument);
 act('import-open', () => $('import-dialog').showModal());
 const invalidateImport = () => {
   importDraft = null;
@@ -1058,6 +1067,7 @@ try {
     if (value.kind === 'sample') {
       store.add(sampleResume());
     } else if (value.kind === 'open') {
+      if (!store.documents.some(row => row.id === value.id)) throw Error('简历已删除或不存在');
       store.load(value.id);
     } else if (value.kind === 'new') {
       store.add(newResume());

@@ -1,6 +1,9 @@
 import { openCareerMemory, extractMaterial, memoryStatusLabel, MEMORY_KEY } from '../../resume-studio/career-memory.mjs';
 import { parseImport, download } from '../../resume-studio/files.mjs';
 import { plainText, readDocument } from '../../resume-studio/document.mjs';
+import { openStudio } from '../../resume-studio/store.mjs';
+import { careerFlow } from './career-flow.mjs';
+import { createCoach } from './coach.mjs';
 import { KEY, openWorkspace, makeInterview, feedback, planTask, runTask } from './workspace.mjs';
 import { prepareJobs, parseCSV, searchJobs, buildProfile, matchJob, jobStatus, demoJobs, statuses, degrees, safeUrl, today, extractJDFields } from './jobs.mjs';
 const $ = id => document.getElementById(id), root = $('content'), dlg = $('dialog');
@@ -86,19 +89,46 @@ function statusBadge(j) { const s = jobStatus(j); return badge({ expired: '已�
 function metric(label, n, ic, warm = false, extra = '') { return `<div class="metric"><div><small>${e(label)}</small><div class="num">${e(n)}</div>${extra ? `<small>${e(extra)}</small>` : ''}</div><span class="metric-symbol ${warm ? 'warm' : ''}">${icon(ic)}</span></div>`; }
 function actionRow(title, desc, action, ic, attrs = '') { return `<button class="action-row" data-action="${action}" ${attrs}><span class="metric-symbol">${icon(ic)}</span><span><strong>${e(title)}</strong><p>${e(desc)}</p></span><span class="arrow">${icon('arrow')}</span></button>`; }
 const heroArt = `<div class="hero-orbit" aria-hidden="true"><span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit orbit-three"></span><span class="orbit-dot dot-one"></span><span class="orbit-dot dot-two"></span><div class="cloud-core"><img src="./assets/sky-brand-mark.png" alt=""></div><div class="orbit-label orbit-memory">${icon('archive')}<span>职业记忆</span></div><div class="orbit-label orbit-resume">${icon('file')}<span>简历工坊</span></div><div class="orbit-label orbit-jobs">${icon('search')}<span>岗位匹配</span></div></div>`;
+function resumeManager(docs) {
+    return '<section class="panel career-resumes" id="resumeManager">'+sectionHead('我的简历',btn('打开简历工坊','studio','','','arrow-up-right'))+
+      (state.demo ? '<p>示例模式不读取个人简历。</p>' : docs.length ? '<div class="resume-table">'+docs.slice().sort((a,b)=>String(b.updatedAt).localeCompare(String(a.updatedAt))).map(x=>'<article class="resume-record"><span class="metric-symbol">'+icon('file')+'</span><div class="resume-record-name"><strong>'+e(x.title)+'</strong><p>'+e(x.job?.title || '通用简历')+' · '+e(dateFmt(x.updatedAt))+'</p></div><div class="actions resume-actions">'+btn('编辑','open-doc','data-id="'+e(x.id)+'"','tiny')+btn('重命名','rename-doc','data-id="'+e(x.id)+'"','tiny')+btn('复制','copy-doc','data-id="'+e(x.id)+'"','tiny')+btn('删除','remove-doc','data-id="'+e(x.id)+'"','danger tiny')+'</div></article>').join('')+'</div>' : '<div class="resume-zero"><div><h3>还没有个人简历</h3><p>从空白简历开始，或在岗位详情中使用已确认经历制作岗位版本。</p></div>'+btn('新建简历','new-doc','','primary','plus')+'</div>')+'</section>';
+}
 function home() {
-    const d = db(), f = facts(), confirmed = f.filter(x => x.status === 'confirmed').length,
-        pending = f.filter(x => ['pending', 'conflict'].includes(x.status)).length, docs = state.demo ? [] : documents();
-    const hasGoal = d.preferences.role || d.preferences.city;
-    return `<section class="home-page">
-      ${heading(d.preferences.name ? `你好，${d.preferences.name}` : '我的求职工作台', '', `<span class="date-label">${e(new Date().toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', weekday: 'long' }))}</span>`)}
-      <div class="home-grid">
-        <div class="hero"><div class="hero-copy"><h2>从第一份简历开始，<br><em>慢慢搭好你的求职节奏。</em></h2><div class="actions">${btn('导入经历', 'import-material', '', 'primary', 'upload')}${btn('探索岗位', 'go', 'data-page="jobs"', '', 'arrow')}</div></div><div class="hero-art">${heroArt}</div></div>
-        <div class="panel goal-panel"><div class="goal-symbol">${icon('briefcase')}</div><h2>求职方向</h2>${hasGoal ? `<div class="goal-name">${e(d.preferences.role || '待设置岗位')}</div><p>${e([d.preferences.city, d.preferences.degree].filter(Boolean).join(' · ') || '补充求职条件')}</p>` : '<p class="goal-name">找到适合你的方向</p>'}<div class="goal-action">${btn('设置目标', 'profile', '', '', 'settings')}</div></div>
-        <div class="metrics home-metrics">${metric('职业事实', confirmed, 'archive', false, pending ? `${pending} 条待核对` : '')}${metric('个人简历', docs.length, 'file')}${metric('求职记录', d.applications.length, 'briefcase', true)}</div>
-        <div class="panel resume-home"><div class="section-head"><h2>最近的简历</h2><a class="text-link" href="./resume-studio/">全部</a></div>${docs.length ? docs.slice(-3).reverse().map(x => `<div class="list-row resume-entry"><span class="metric-symbol">${icon('file')}</span><div class="spacer truncate"><strong>${e(x.title)}</strong><br><small>${e(dateFmt(x.updatedAt))}</small></div>${btn('打开', 'open-doc', `data-id="${e(x.id)}"`, 'tiny')}</div>`).join('') : `<div class="resume-empty"><div class="paper-stack" aria-hidden="true"><div class="paper-back"></div><div class="paper-front"><b></b><i></i><i></i><i></i><span></span><i></i><i></i></div></div><h3>开始你的第一份简历</h3><p>25 套模板，自由编辑</p>${btn('进入工坊', 'studio', '', 'primary', 'arrow')}</div>`}</div>
-        <div class="home-tools"><h2>求职工具</h2><div class="tool-grid">${actionRow('完善职业档案', pending ? `还有 ${pending} 条待核对` : '整理真实经历', 'go', 'archive', 'data-page="memory"')}${actionRow('发现岗位', '匹配你的能力', 'go', 'search', 'data-page="jobs"')}${actionRow('制作简历', '25 套专业模板', 'studio', 'file')}${actionRow('练习面试', '准备与复盘', 'go', 'mic', 'data-page="interview"')}</div></div>
-      </div></section>`;
+    const d=db(), f=facts(), docs=state.demo?[]:documents(), model=careerFlow(d,f,docs,allJobs());
+    const primary=model.next;
+    const steps=model.steps.map((s,i)=>'<button class="flow-step" data-action="'+e(s.action)+'" '+(s.page?'data-page="'+e(s.page)+'"':'')+'><span class="flow-index '+(s.done?'done':'')+'">'+(s.done?icon('check'):String(i+1))+'</span><span><strong>'+e(s.title)+'</strong><span class="flow-detail">'+e(s.detail)+'</span></span><span class="flow-arrow">'+icon('arrow')+'</span></button>').join('');
+    const dates=model.dates.length?model.dates.map(a=>'<article class="deadline-row"><div><strong>'+e(a.job.title)+'</strong><p>'+e(a.job.company)+' · '+e(a.status)+'</p></div><div><time>'+e(a.date)+'</time><span class="deadline-state '+(a.overdue?'overdue':'')+'">'+(a.overdue?'已逾期':'待跟进')+'</span></div>'+btn('处理','app-edit','data-id="'+e(a.id)+'"','tiny')+'</article>').join(''):'<div class="career-empty"><p>暂无待跟进日期。</p>'+btn('查看投递','go','data-page="applications"','','arrow')+'</div>';
+    const review=model.pending?btn('核对 '+model.pending+' 条事实','pending-facts','','primary','check'):btn('完善职业档案','go','data-page="memory"','','archive');
+    return '<section class="career-dashboard">'+heading(d.preferences.name?'你好，'+d.preferences.name:'我的求职工作台','', '<span class="date-label">'+e(new Date().toLocaleDateString('zh-CN',{month:'long',day:'numeric',weekday:'long'}))+'</span>')+
+      '<div class="career-grid"><section class="panel career-next" id="careerNext"><div class="career-next-copy"><h2>'+e(primary.title)+'</h2><p>'+e(primary.detail)+'</p><div class="actions">'+btn(primary.label,primary.action,primary.page?'data-page="'+e(primary.page)+'"':'','primary','arrow')+btn('使用引导','guide')+'</div></div><div class="career-art">'+heroArt+'</div></section>'+
+      '<section class="panel career-goal" id="careerGoal"><h2>求职目标</h2><strong class="career-role">'+e(d.preferences.role||'尚未设置岗位')+'</strong><p>'+e([d.preferences.city,d.preferences.degree].filter(Boolean).join(' · ')||'完善目标后按条件匹配岗位')+'</p>'+btn('编辑目标','profile','','','settings')+'</section>'+
+      '<section class="panel career-progress" id="careerProgress"><div class="section-head"><h2>求职流程</h2><span class="flow-count">'+model.steps.filter(s=>s.done).length+' / '+model.steps.length+'</span></div><div class="flow-track">'+steps+'</div></section>'+
+      '<section class="panel career-deadlines" id="careerDeadlines">'+sectionHead('待跟进',btn('全部','go','data-page="applications"','tiny'))+dates+'</section>'+
+      '<section class="panel career-evidence" id="careerEvidence"><h2>职业档案</h2><div class="career-numbers"><div><strong>'+model.confirmed+'</strong><span>已确认事实</span></div><div><strong>'+model.pending+'</strong><span>待核对</span></div></div><div class="actions">'+review+btn('导入经历','import-material','','','upload')+'</div></section>'+
+      '<section class="panel career-jobs" id="careerJobs"><h2>岗位与投递</h2><div class="career-numbers"><div><strong>'+model.jobs+'</strong><span>已收集岗位</span></div><div><strong>'+model.active+'</strong><span>进行中投递</span></div></div><div class="actions">'+btn('导入岗位','job-import','','primary','plus')+btn('匹配岗位','go','data-page="jobs"','','search')+'</div></section>'+
+      resumeManager(docs)+'</div></section>';
+}
+function resumeStore() {
+    personal();
+    const store=openStudio(localStorage);
+    if(store.initialIssue) throw Error(store.initialIssue);
+    return store;
+}
+function resumeById(id) {
+    const store=resumeStore(), doc=store.documents.find(x=>x.id===id&&x.kind==='personal');
+    if(!doc) throw Error('简历已删除或不存在');
+    return {store,doc};
+}
+function renameResume(id) {
+    const {doc}=resumeById(id);
+    openDialog('重命名简历','<form id="resumeRenameForm" class="fields"><input type="hidden" name="id" value="'+e(id)+'">'+field('简历名称','title',doc.title,'text','required maxlength="160"')+formActions('保存名称')+'</form>');
+}
+function deleteResume(id) {
+    const {store,doc}=resumeById(id);
+    const count=baseDB().applications.filter(x=>String(x.resumeId||'').split('@')[0]===id).length;
+    if(!confirm('删除「'+doc.title+'」及其历史版本？'+(count?'已有 '+count+' 条投递关联将保留为历史引用。':'')+'此操作不可撤销。'))return;
+    if(!store.deleteDocument(id))throw Error('删除失败，请刷新后重试');
+    render();toast('简历已删除');
 }
 function profileDialog() { personal(); const p = db().preferences; openDialog('求职目标', `<form id="profileForm" class="fields"><div class="fields two">${field('显示称呼', 'name', p.name)}${field('目标岗位', 'role', p.role, 'text', 'placeholder="例如 AI 应用工程师"')}${field('期望城市', 'city', p.city)}${select('学历', 'degree', [['', '尚未填写'], ...degrees], p.degree)}${field('专业', 'major', p.major)}${field('毕业年份', 'gradYear', p.gradYear, 'text', 'pattern="20[0-9]{2}" placeholder="例如 2027"')}${select('期望招聘类型', 'employment', [['', '不限'], '实习', '校招', '社招', '春招', '秋招'], p.employment)}${field('期望薪资下限（K/月）', 'salary', p.salary, 'number', 'min="0" step="0.1"')}</div><details><summary>自定义匹配权重</summary><div class="fields two mt">${[['技能覆盖', 'weightSkill'], ['经历证据', 'weightProject'], ['背景条件', 'weightBackground'], ['求职偏好', 'weightPreference']].map(([label, key]) => field(label, key, p[key], 'number', 'min="0" max="100"')).join('')}</div><p class="small mt">权重按总值归一化；全部为 0 时恢复默认比例。</p></details><div class="note">这些是本人填写的求职条件，不会自动被写入简历正文。</div>${formActions('保存目标')}</form>`); }
 function memoryPage() { const f = facts(), filtered = f.filter(x => (state.factStatus === 'all' || x.status === state.factStatus) && `${x.title} ${x.text}`.toLowerCase().includes(state.factQuery.toLowerCase())); const max = Math.max(1, Math.ceil(filtered.length / 8)); state.factPage = Math.min(max, state.factPage); const cards = filtered.slice((state.factPage - 1) * 8, state.factPage * 8).map(x => `<article class="fact"><div class="row">${badge(categories[x.category] || '其他')}${badge(memoryStatusLabel(x.status), x.status === 'conflict' ? 'fail' : x.status === 'pending' ? 'warn' : '')}${x.private ? badge('仅本人可见') : ''}</div><h3>${e(x.title)}</h3><div class="body-text">${e(x.text)}</div><div class="actions">${btn('查看原文', 'fact-source', `data-id="${e(x.id)}"`, 'tiny')}${!state.demo && x.status !== 'superseded' ? `${x.status === 'confirmed' ? btn('撤回确认', 'fact-review', `data-id="${e(x.id)}" data-review="reopen"`, 'tiny') : btn('本人确认', 'fact-review', `data-id="${e(x.id)}" data-review="confirm"`, 'primary tiny')}${btn('归档', 'fact-review', `data-id="${e(x.id)}" data-review="archive"`, 'tiny')}${btn('拒绝', 'fact-review', `data-id="${e(x.id)}" data-review="reject"`, 'tiny')}` : ''}${!state.demo ? btn('删除', 'fact-delete', `data-id="${e(x.id)}"`, 'danger tiny') : ''}</div></article>`).join(''); return `<section class="memory-page">${heading('职业档案', '你的经历、能力和证据。仅本人确认的事实进入任务召回。', btn('导入材料', 'import-material', '', '', 'upload') + btn('添加事实', 'add-fact', '', 'primary', 'plus'))}<div class="metrics">${metric('全部事实', f.length, 'archive')}${metric('本人已确认', f.filter(x => x.status === 'confirmed').length, 'check')}${metric('待核对与冲突', f.filter(x => ['pending', 'conflict'].includes(x.status)).length, 'clock', true)}</div><div class="memory-layout"><div class="panel mb profile-panel">${sectionHead('个人求职条件', btn('编辑', 'profile', '', 'tiny'))}<dl class="profile-fields">${[['目标岗位','role'],['城市','city'],['学历','degree'],['专业','major'],['毕业年份','gradYear']].map(([label,k]) => `<div><dt>${label}</dt><dd>${e(db().preferences[k] || '未填写')}</dd></div>`).join('')}</dl></div><div class="panel"><form id="factSearch" class="search-row">${field('搜索职业事实', 'query', state.factQuery, 'search')}${select('状态', 'status', [['all', '全部状态'], ...['pending', 'confirmed', 'conflict', 'archived', 'rejected', 'superseded'].map(s => [s, memoryStatusLabel(s)])], state.factStatus)}<button class="button primary" type="submit" style="align-self:end">搜索</button></form><div class="section-head mt"><h2>经历与证据</h2><small>${filtered.length} 条</small></div><div class="facts">${cards || empty('暂无相关经历', '导入一份材料，核对并确认其中的真实事实。', btn('导入材料', 'import-material', '', 'tiny'))}</div>${pagination('fact', state.factPage, max)}</div></div></section>`; }
@@ -126,7 +156,7 @@ function taskCurrent() { if (state.demo)
     return demoTask; return db().tasks.find(t => t.id === state.taskId) || db().tasks.at(-1); }
 const toolNames = { memory: '召回职业事实', jobs: '搜索并匹配岗位', resume: '制作岗位简历', interview: '准备面试', application: '创建投递记录' };
 function assistant() { const t = taskCurrent(); return `<section>${heading('求职助手', '描述你的目标，本地助手将任务拆成可执行步骤。', state.demo ? '' : btn('历史任务', 'task-list', '', '', 'clock'))}<div class="two-col assistant-layout"><div class="panel">${sectionHead('你想完成什么？')}<form id="taskForm" class="fields">${textarea('任务描述', 'instruction', '', '例如：帮我找前端岗位，准备针对性简历和面试')}${field('岗位检索关键词', 'query', db().preferences.role, 'text', 'placeholder="例如 前端"')}<button type="submit" class="button primary">${icon('sparkles')} 规划并执行</button></form><div class="note">当前是确定性本地任务规划器，不是联网大模型。只读步骤可自动执行；创建文档、保存记录和发送内容需要本人确认。</div><div class="stack mt task-examples">${btn('找适合我的岗位并准备简历', 'task-fill', 'data-value="找适合我的岗位并制作简历"')}${btn('根据经历准备面试', 'task-fill', 'data-value="根据职业经历准备面试"')}${btn('整理职业证据', 'task-fill', 'data-value="查找我的职业经历和证据"')}</div></div><div class="panel">${sectionHead('任务执行记录')}${t ? `<p class="body-text">${e(t.instruction)}</p><div class="row mt">${badge({ done: '已完成只读任务', failed: '执行失败', review: '等待确认', pending: '待执行', delegated: '已完成工具交接' }[t.status] || t.status, t.status === 'failed' ? 'fail' : '')}${btn('重新读取并运行', 'rerun-task', '', 'tiny')}${t.steps.some(s => s.status === 'delegated') && t.steps.some(s => s.status === 'pending') ? btn('继续后续步骤', 'continue-task', '', 'tiny') : ''}</div>${t.steps.map((s, i) => `<div class="step"><div class="step-no">${i + 1}</div><div class="step-content"><div class="row"><strong>${e(toolNames[s.kind])}</strong>${badge({ done: '完成', failed: '失败', review: '待确认', pending: '待执行', delegated: '已交接' }[s.status] || s.status)}</div>${s.status === 'done' && Array.isArray(s.result) ? s.result.length ? s.kind === 'jobs' ? s.result.map(j => `<div class="list-row"><div><strong>${e(j.title)}</strong><p class="small">${e(j.company)} · ${j.match.score ?? '未知'} 分</p></div>${btn('查看', 'task-job', `data-id="${e(j.id)}"`, 'tiny')}</div>`).join('') : s.result.map(f => `<p class="small body-text">${e(f.refined_summary)}</p>`).join('') : '<p class="small">没有符合条件的结果。</p>' : s.status === 'review' ? `<p class="small">${e(s.result)}</p>${btn(s.kind === 'resume' ? '打开简历工坊' : s.kind === 'interview' ? '进入面试训练' : '选择岗位并记录', 'task-confirm', `data-kind="${s.kind}" data-index="${i}"`, 'primary tiny')}` : `<p class="small">${e(s.result || '等待前序步骤')}</p>`}</div></div>`).join('')}` : empty('还没有任务', '输入一个目标，查看真实执行记录。')}</div></div></section>`; }
-function settings() { return `<section>${heading('设置与备份', '管理本地工作区、个人隐私和可选模型配置。')}<div class="two-col settings-layout"><div class="panel stack"><h2>个人设置</h2><p class="quiet">无需注册即可使用。当前称呼及求职目标保存在本地。</p>${btn('编辑个人求职目标', 'profile', '', '', 'settings')}<div class="divider"></div><h3>外观</h3>${btn(document.body.classList.contains('dark') ? '切换浅色' : '切换深色', 'theme', '', '', 'moon')}<div class="divider"></div><h3>在线部署</h3><p class="small">GitHub Pages 静态版：支持本地规则和浏览器数据保存，不提供模型代理。</p>${btn('查看部署状态', 'health', '', '', 'shield')}<p id="healthResult" class="body-text small"></p></div><div class="panel stack"><h2>个人数据</h2><p class="quiet">备份含职业事实、简历、求职记录与本地任务。请妥善保管。</p>${btn('导出完整工作区备份', 'backup', '', '', 'upload')}${btn('从备份恢复', 'restore', '', '', 'archive')}${btn('清除当前个人数据', 'clear', '', 'danger', 'x')}<div class="note">浏览器存储有容量限制。删除职业事实不会自动删除已经导出的文件或简历中的证据快照。</div><div class="divider"></div><h3>兼容入口</h3><p class="small">旧版页面保留用于迁移与兼容检查；旧岗位推荐规则不作为新版匹配依据。</p><a class="button" href="/js/legacy.html">旧版工作区</a></div></div></section>`; }
+function settings() { return `<section>${heading('设置与备份', '管理本地工作区、个人隐私和可选模型配置。')}<div class="two-col settings-layout"><div class="panel stack"><h2>个人设置</h2><p class="quiet">无需注册即可使用。当前称呼及求职目标保存在本地。</p>${btn('编辑个人求职目标', 'profile', '', '', 'settings')}<div class="divider"></div><h3>外观</h3>${btn(document.body.classList.contains('dark') ? '切换浅色' : '切换深色', 'theme', '', '', 'moon')}<div class="divider"></div><h3>在线部署</h3><p class="small">GitHub Pages 静态版：支持本地规则和浏览器数据保存，不提供模型代理。</p>${btn('查看部署状态', 'health', '', '', 'shield')}<p id="healthResult" class="body-text small"></p></div><div class="panel stack"><h2>个人数据</h2><p class="quiet">备份含职业事实、简历、求职记录与本地任务。请妥善保管。</p>${btn('导出完整工作区备份', 'backup', '', '', 'upload')}${btn('从备份恢复', 'restore', '', '', 'archive')}${btn('清除当前个人数据', 'clear', '', 'danger', 'x')}<div class="note">浏览器存储有容量限制。删除职业事实不会自动删除已经导出的文件或简历中的证据快照。</div><div class="divider"></div><h3>使用帮助</h3>${btn('重新播放引导','guide','','','play')}</div></div></section>`; }
 const pages = { home, jobs: jobsPage, applications, memory: memoryPage, interview, assistant, settings };
 function render() {
     root.classList.remove('route-enter');
@@ -195,7 +225,7 @@ function runSavedTask(t) { const p = profile(); const source = state.demo ? { se
     render();
     return;
 } const stored = workspace.saveTask(r); state.taskId = stored.id; render(); }
-const actions = { go: b => go(b.dataset.page), profile: profileDialog, studio: () => studio(state.demo ? { kind: 'sample' } : undefined), 'open-doc': b => studio({ kind: 'open', id: b.dataset.id }), close: closeDialog, 'add-fact': addFactDialog, 'import-material': importMaterial, 'job-import': jobImport, 'extract-jd': () => { const form = $('jobForm'), parsed = extractJDFields(form.elements.description.value); for (const [k, v] of Object.entries(parsed))
+const actions = { go: b => go(b.dataset.page), profile: profileDialog, studio: () => studio(state.demo ? { kind: 'sample' } : undefined), 'open-doc': b => { resumeById(b.dataset.id); studio({ kind: 'open', id: b.dataset.id }); }, 'new-doc': () => studio(state.demo ? {kind:'sample'} : {kind:'new'}), 'rename-doc': b => renameResume(b.dataset.id), 'copy-doc': b => { const {store}=resumeById(b.dataset.id); if(!store.duplicateDocument(b.dataset.id))throw Error('复制失败，请刷新后重试'); render(); toast('已复制简历'); }, 'remove-doc': b => deleteResume(b.dataset.id), 'pending-facts': () => {state.factStatus='pending';state.factPage=1;state.factQuery='';go('memory');}, guide: () => coach.start(), close: closeDialog, 'add-fact': addFactDialog, 'import-material': importMaterial, 'job-import': jobImport, 'extract-jd': () => { const form = $('jobForm'), parsed = extractJDFields(form.elements.description.value); for (const [k, v] of Object.entries(parsed))
         if (form.elements[k] && !form.elements[k].value)
             form.elements[k].value = v; toast(Object.keys(parsed).length ? '已提取明确字段，请核对后保存' : '没有识别到明确字段，请手动补充'); }, 'legacy-load': loadLegacy, 'select-job': b => { state.selectedJob = b.dataset.id; render(); if (innerWidth < 781)
         $('jobDetail')?.scrollIntoView({ block: 'start' }); }, 'job-page': b => { state.jobPage += Number(b.dataset.delta); state.selectedJob = ''; render(); }, 'fact-page': b => { state.factPage += Number(b.dataset.delta); render(); }, 'fact-source': b => { const f = facts().find(x => x.id === b.dataset.id); const sources = state.demo ? [{ title: '虚构示例', text: f.text }] : memory.snapshot().sources.filter(s => f.sources.includes(s.id)); openDialog('原始材料', sources.map(s => `<h3>${e(s.title)}</h3><p class="body-text mt">${e(s.text)}</p><hr class="divider">`).join('')); }, 'fact-review': b => { personal(); const f = facts().find(x => x.id === b.dataset.id), action = b.dataset.review; let replace = false; if (action === 'confirm' && f.status === 'conflict') {
@@ -251,6 +281,11 @@ const actions = { go: b => go(b.dataset.page), profile: profileDialog, studio: (
 async function submit(form) {
     const d = formData(form);
     switch (form.getAttribute('id')) {
+        case 'resumeRenameForm': {
+            const {store}=resumeById(d.id);
+            if(!store.renameDocument(d.id,d.title))throw Error('保存失败，请刷新后重试');
+            closeDialog();render();toast('简历名称已更新');break;
+        }
         case 'profileForm':
             personal();
             workspace.preferences(d);
@@ -423,8 +458,8 @@ $('themeToggle').onclick = () => act(() => setTheme(!document.body.classList.con
 $('demoToggle').onclick = () => { if (dbError)
     return; closeDialog(); state.demo = !state.demo; state.selectedJob = ''; state.jobPage = 1; state.factPage = 1; state.factQuery = ''; state.factStatus = 'all'; state.filters = { query: '', city: '', type: '', degree: '', salary: '', source: '', expired: false }; go('home'); toast(state.demo ? '示例数据独立展示，不写入个人档案' : '已返回个人工作区'); };
 window.addEventListener('hashchange', () => navigate(location.hash.slice(1)));
-window.addEventListener('storage', () => { if (!dlg.open && document.activeElement?.tagName !== 'TEXTAREA')
-    refresh(); });
+window.addEventListener('storage', () => { if (!dlg.open && document.activeElement?.tagName !== 'TEXTAREA') refresh(); });
+window.addEventListener('pageshow', event => {if(event.persisted&&!dlg.open)refresh();});
 // Restore the original SKY particle field with reduced-motion and hidden-tab guards.
 function initParticles() {
     const canvas = $('particleCanvas'), ctx = canvas?.getContext('2d');
@@ -446,5 +481,8 @@ initParticles();
 icons();
 act(() => setTheme(localStorage.getItem('sky_zhiyi_theme_v25') === 'dark'));
 navigate(location.hash.slice(1) || 'home');
+const coach=createCoach({navigate:()=>{ if(location.hash!=='#home')history.replaceState(null,'','#home');navigate('home'); }});
+$('guideToggle').onclick=()=>coach.start();
+if(!dbError)coach.autoStart();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http'))
     navigator.serviceWorker.register('./workbench-worker.js', { scope: './' }).catch(() => { });

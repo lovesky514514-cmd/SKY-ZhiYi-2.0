@@ -13,47 +13,22 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      pages: read
     steps:
       - uses: actions/checkout@v4
-      - name: Import previously verified release once
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify source and run regression tests
         run: |
-          if [ ! -f index.html ]; then
-            python - <<'PY'
-          import hashlib, pathlib, zipfile, shutil
-          archive = pathlib.Path("SKY_ZhiYi_2.0_GitHub_Pages.zip")
-          assert hashlib.sha256(archive.read_bytes()).hexdigest() == "7e8c95a7b499adc06dec309e82e75d275f6ebdbc93910437b66b6b145046f63d"
-          with zipfile.ZipFile(archive) as z:
-              for entry in z.infolist():
-                  p = pathlib.PurePosixPath(entry.filename)
-                  if not p.parts or p.parts[0] != "sky-zhiyi2.0" or entry.is_dir():
-                      continue
-                  if p.is_absolute() or ".." in p.parts or chr(92) in entry.filename:
-                      raise SystemExit("Invalid archive path")
-                  rel = pathlib.Path(*p.parts[1:])
-                  if rel.parts[0] not in ("assets","css","js","resume-studio","docs","index.html","workbench-worker.js","README.md","LICENSE","THIRD_PARTY_NOTICES",".nojekyll"):
-                      raise SystemExit("Unexpected release file: " + str(rel))
-                  rel.parent.mkdir(parents=True, exist_ok=True)
-                  with z.open(entry) as src, rel.open("wb") as dst:
-                      shutil.copyfileobj(src,dst)
-          for p in ("index.html","resume-studio/index.html","LICENSE","THIRD_PARTY_NOTICES"):
-              assert pathlib.Path(p).is_file(), p
-          PY
-            git rm SKY_ZhiYi_2.0_GitHub_Pages.zip
-            git add -- assets css js resume-studio docs index.html workbench-worker.js README.md LICENSE THIRD_PARTY_NOTICES .nojekyll
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Import verified SKY ZhiYi 2.0 source files"
-            git push origin HEAD:main
-          fi
-      - name: Build from repository source
+          find js resume-studio -type f -name '*.mjs' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
+          node --test tests/*.test.mjs
+          test -f index.html
+          test -f resume-studio/index.html
+          test ! -f SKY_ZhiYi_2.0_GitHub_Pages.zip
+      - name: Build directly from source
         run: |
           mkdir _site
           cp -a assets css js resume-studio docs index.html workbench-worker.js LICENSE THIRD_PARTY_NOTICES .nojekyll _site/
-          test -f _site/index.html
-          test -f _site/resume-studio/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
