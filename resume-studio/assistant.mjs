@@ -50,6 +50,7 @@ export function setClaim(doc, id, evidenceIds, confirmed, review = 'pending') {
   };
 }
 
+// Draft only from selected, confirmed evidence. / 仅使用选中且确认的证据。
 export function craftFromEvidence(doc, job, chosenIds = null) {
   const terms = job.description.toLowerCase().match(/[a-z][a-z\d+#.]+|[\p{Script=Han}]{2,4}/gu) ?? [];
   const found = doc.evidence.filter(e => e.confirmed && e.origin === doc.kind &&
@@ -87,6 +88,7 @@ export function localRewrite(before, mode, job = '', alternate = false) {
   return result.join('\n');
 }
 
+// Bind each suggestion to its source field and revision. / 建议绑定字段与版本。
 export function propose(doc, id, {start = 0, end, after, mode = 'polish', source = 'local'} = {}) {
   const value = fieldById(doc, id)?.value;
   if (typeof value !== 'string') throw new Error('请先选择一处文字');
@@ -110,6 +112,7 @@ export function propose(doc, id, {start = 0, end, after, mode = 'polish', source
   };
 }
 
+// Reject stale or unsupported suggestions before editing. / 拒绝过期或缺乏证据的建议。
 export function applySuggestion(doc, suggestion, reviewed = false) {
   const field = fieldById(doc, suggestion.fieldId);
   if (doc.id !== suggestion.documentId || doc.revision !== suggestion.revision || field?.value !== suggestion.value) {

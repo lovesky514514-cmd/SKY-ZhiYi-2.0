@@ -27,6 +27,7 @@ function loadDocx() {
   });
 }
 
+// Build Word from the same document used by the editor. / 从统一文档生成 Word。
 export async function wordBlob(doc) {
   const api = await loadDocx();
   const {Document, Packer, Paragraph, TextRun, ExternalHyperlink, ImageRun, HeadingLevel,
@@ -203,6 +204,7 @@ async function readWord(buffer) {
     [...p.getElementsByTagNameNS(word, 't')].map(text => text.textContent).join('')).join('\n');
 }
 
+// Parse PDF locally using bundled PDF.js. / 使用本地 PDF.js 解析。
 async function readPDF(buffer) {
   const pdf = await import(vendor('pdf.mjs'));
   pdf.GlobalWorkerOptions.workerSrc = vendor('pdf.worker.mjs');
@@ -224,6 +226,7 @@ async function readPDF(buffer) {
   }
 }
 
+// Convert supported inputs into the canonical schema. / 统一导入格式。
 export async function parseImport(file, pasted) {
   if (!file) return fromText(pasted);
   if (file.size > 12 * 1024 ** 2) throw new Error('文件不能超过 12 MB');
@@ -242,6 +245,7 @@ export async function parseImport(file, pasted) {
   return fromText(result, title);
 }
 
+// Route exports without sending personal data to a server. / 本地分发导出任务。
 export async function exportFile(doc, format) {
   const stem = doc.title.replace(/[\\/:*?"<>|]/g, '_') || '简历';
   if (format === 'word') download(await wordBlob(doc), '', stem + '.docx');

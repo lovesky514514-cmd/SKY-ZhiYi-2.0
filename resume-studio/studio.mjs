@@ -66,6 +66,7 @@ function action(callback) {
   catch (error) { status(error.message, true); }
 }
 
+// Calculate paper layout independently of viewport zoom. / 纸张排版与视口缩放分离。
 function layoutCanvas() {
   layout = renderCanvas(canvas, active(), !preview && !printing);
   layoutDirty = false;
@@ -335,6 +336,7 @@ function updateToolSelection() {
   $('section-region').value = !magazine && ['middle','edge'].includes(sectionStyle.region) ? 'side' : sectionStyle.region || '';
 }
 
+// Persist canvas edits through the document store. / 画布编辑回写文档。
 function commitField(target) {
   const id = target.dataset.field;
   let value = target.dataset.multiline === 'true' ? target.innerText.replace(/\n$/, '') : target.textContent.replaceAll(/\n/g, ' ');
@@ -520,6 +522,7 @@ function renderSuggestion(message = '') {
   evaluate();
 }
 
+// Prepare a reviewable suggestion without committing changes. / 建议先预览再采用。
 async function suggest() {
   const snapshot = active();
   const id = activeField;
@@ -588,6 +591,7 @@ function wholeReview() {
   }
 }
 
+// Display source links and confirmation state. / 展示证据来源及确认状态。
 function renderEvidence() {
   const target = $('evidence-view');
   target.replaceChildren();
@@ -783,6 +787,7 @@ function jobReport() {
   }
 }
 
+// Export current document content. / 导出当前文档。
 async function runExport(format) {
   $('export-menu').open = false;
   if (composing) return status('请先确认正在输入的文字', true);
@@ -949,6 +954,7 @@ act('save-version', () => {
   renderHistory();
 });
 act('duplicate-doc', () => { store.duplicate(); docChanged(); $('history-dialog').close(); });
+// Confirm deletion and keep the empty workspace valid. / 删除后保留真实空状态。
 function deleteCurrentDocument() {
   if (!confirm('删除这份简历及其历史版本？已导出的文件和投递历史不会被删除。')) return;
   if (!store.deleteDocument(active().id)) { status('删除失败：工作区已变化或存储不可用，请刷新后重试。', true); return; }

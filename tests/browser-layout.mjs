@@ -54,7 +54,7 @@ try{
  await cachedPage.waitForFunction(()=>Boolean(navigator.serviceWorker.controller),null,{timeout:45000});
  await cachedPage.reload();
  await cachedPage.locator('#resumeManager .resume-head-actions').waitFor();
- const cachedLayout=await cachedPage.evaluate(async()=>{const head=document.querySelector('#resumeManager .section-head'),group=head.querySelector('.resume-head-actions'),[a,b]=group.querySelectorAll('button'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();const cache=await caches.open('sky-workbench-pages-15');return {gap:y.left-x.right,right:Math.abs(y.right-head.getBoundingClientRect().right),top:Math.abs(x.top-y.top),asset:Boolean(await cache.match(new URL('./css/workspace-layout.css?v=15',location.href).href)),script:Boolean(await cache.match(new URL('./js/workbench/app.mjs?v=15',location.href).href))};});
+ const cachedLayout=await cachedPage.evaluate(async()=>{const head=document.querySelector('#resumeManager .section-head'),group=head.querySelector('.resume-head-actions'),[a,b]=group.querySelectorAll('button'),x=a.getBoundingClientRect(),y=b.getBoundingClientRect();const cache=await caches.open('sky-workbench-pages-16');return {gap:y.left-x.right,right:Math.abs(y.right-head.getBoundingClientRect().right),top:Math.abs(x.top-y.top),asset:Boolean(await cache.match(new URL('./css/workspace-layout.css?v=16',location.href).href)),script:Boolean(await cache.match(new URL('./js/workbench/app.mjs?v=16',location.href).href))};});
  assert.ok(cachedLayout.gap>=0&&cachedLayout.gap<=10&&cachedLayout.right<=1&&cachedLayout.top<=1);assert.ok(cachedLayout.asset&&cachedLayout.script);
  await cachedPage.screenshot({path:'visual-qa/resume-actions-cached.png',fullPage:true});
  await cached.close();

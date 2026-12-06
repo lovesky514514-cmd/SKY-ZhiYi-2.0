@@ -44,6 +44,7 @@ export function openStudio(storage, onSave = () => {}) {
   let group = null;
   let dirty = false;
 
+  // Reject stale writes from another tab. / 防止跨页面覆盖。
   function save() {
     try {
       if (storage.getItem(storageKey) !== lastRaw || initialIssue && lastRaw) {
@@ -71,6 +72,7 @@ export function openStudio(storage, onSave = () => {}) {
     save();
   }
 
+  // Group successive edits into one undo entry. / 合并连续编辑的撤销记录。
   function apply(edit, editGroup = null) {
     const next = structuredClone(active.document);
     edit(next);
@@ -118,6 +120,7 @@ export function openStudio(storage, onSave = () => {}) {
     return active.document;
   }
 
+  // Restore in-memory state on failed deletion. / 删除失败时回滚状态。
   function deleteDocument(id) {
     const index = database.documents.findIndex(row => row.document.id === id);
     if (index < 0) return false;
@@ -134,6 +137,7 @@ export function openStudio(storage, onSave = () => {}) {
     return false;
   }
 
+  // Save an independent document snapshot. / 保存独立版本快照。
   function version(title) {
     if (!database.documents.includes(active)) { database.documents.push(active); database.active = active.document.id; }
     active.versions.unshift({id: docId(), title, document: structuredClone(active.document)});

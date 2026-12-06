@@ -1,0 +1,26 @@
+# Local secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# Personal data and exports
+*.pdf
+*.docx
+*.zip
+*.bak
+SKY-*-backup.json
+SKY-local-recovery.json
+users.json
+memory.json
+# Build and QA outputs
+node_modules/
+_site/
+visual-qa/
+playwright-report/
+test-results/
+__pycache__/
+.DS_Store
+Thumbs.db

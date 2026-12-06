@@ -21,6 +21,7 @@ jobs:
       - name: Verify source and run regression tests
         run: |
           find js resume-studio -type f -name '*.mjs' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
+          node scripts/audit-source.mjs
           node --test tests/*.test.mjs
           test -f index.html
           test -f resume-studio/index.html

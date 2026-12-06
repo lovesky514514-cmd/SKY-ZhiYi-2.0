@@ -1,22 +1,51 @@
 # SKY 职忆 2.0
 
+<div align="center">
+
+<img src="assets/logo_sky_zhiyi.png" width="88" alt="SKY 职忆">
+
 面向大学生的本地优先求职工作台。
 
-[在线入口（Pages 启用后）](https://lovesky514514-cmd.github.io/sky-zhiyi2.0/)
+[在线体验](https://lovesky514514-cmd.github.io/sky-zhiyi2.0/) · [简历工坊](https://lovesky514514-cmd.github.io/sky-zhiyi2.0/resume-studio/)
+
+</div>
 
 ## 功能
 
-- 职业档案与记忆、岗位导入和匹配、求职管理、面试训练及本地任务助手。
-- 25 套简历模板，原位编辑、版本管理、证据关联、PDF 打印、Word/JSON/文本导出。
-- 原有蓝白品牌、非对称对齐布局、粒子和切页动效。
+- 职业档案、岗位导入与证据匹配、投递管理。
+- 本地轻量任务分类器、面试题库与训练记录。
+- 25 套简历模板、画布编辑、历史版本、PDF / Word / JSON / 文本导出。
+- 浏览器本地存储、备份恢复，无需账号或 API Key。
 
-## 部署
+## 本地运行
 
-本仓库为 GitHub Pages 静态版。将 `main` 分支根目录设为 Pages 发布来源即可；资源引用支持项目子路径。无需构建，不需要 API Key。
+```bash
+python -m http.server 5001
+```
 
-个人资料保存在当前浏览器内，迁移站点需手动导入备份。GitHub Pages 不运行 Flask，因此本版仅提供本地规则建议，不含未经核验的历史招聘数据，也不宣称实时招聘搜索。
+访问 `http://127.0.0.1:5001/`。GitHub Pages 通过 Actions 测试后自动发布。
 
-本地预览：在仓库根目录运行 `python -m http.server 5001` 后访问 `http://127.0.0.1:5001/`。
+## 测试
+
+```bash
+node scripts/audit-source.mjs
+node --test tests/*.test.mjs
+npm install --no-save --no-package-lock playwright@1.51.1
+npx playwright install chromium
+node tests/browser-layout.mjs
+```
+
+## 项目结构
+
+| 路径 | 用途 |
+|---|---|
+| `js/workbench/` | 工作台、岗位匹配、任务规划 |
+| `css/` | 品牌样式、响应式布局 |
+| `resume-studio/` | 简历编辑、记忆、导入导出 |
+| `tests/` | 单元与浏览器回归 |
+| `scripts/` | 源码隐私检查 |
+
+个人数据保存在当前浏览器。备份文件含个人资料，请勿提交至公开仓库。岗位信息由用户导入，不提供实时招聘检索。
 
 ## License
 

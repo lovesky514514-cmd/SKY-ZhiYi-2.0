@@ -26,6 +26,7 @@ const section = (kind, title = sectionLabels[kind], items = [item()]) => ({
   id: docId(), kind, title: field(title), hidden: false, items
 });
 
+// Create the canonical document, independent of template appearance. / 建立统一文档模型。
 export function newResume({title = '未命名简历', kind = 'personal', sections = true} = {}) {
   return {
     schemaVersion, id: docId(), revision: 0, kind, title, updatedAt: new Date().toISOString(),
@@ -222,6 +223,7 @@ const text = value => typeof value === 'string' ? value : '';
 const sectionKinds = new Set(Object.keys(sectionLabels));
 const allowedId = /^[a-z\d][a-z\d-]{0,63}$/i;
 
+// Validate and normalize imported documents. / 校验并规范化导入内容。
 export function readDocument(input) {
   if (!input || input.schemaVersion !== schemaVersion || !Array.isArray(input.sections)) {
     throw new Error('无法识别此简历文件的版本');
@@ -296,6 +298,7 @@ const legacyText = value => {
   return clean;
 };
 
+// Migrate previous drafts without inventing missing facts. / 迁移旧草稿，不补造经历。
 export function fromLegacy(draft) {
   if (!draft || Array.isArray(draft) || typeof draft !== 'object') throw new Error('旧版简历格式无效');
   const doc = newResume({title: '从旧版恢复的简历', sections: false});
@@ -357,6 +360,7 @@ export function fromText(source, title = '导入的简历') {
   return doc;
 }
 
+// Synthetic template-preview fixture; never an actual personal record. / 模板预览专用虚构资料。
 export function sampleResume() {
   const doc = newResume({title: '示例 · 林知夏', kind: 'sample', sections: false});
   const details = {name: '林知夏', headline: '前端开发实习生', phone: '000-0000-0000',
@@ -383,6 +387,7 @@ export function sampleResume() {
   return doc;
 }
 
+// Exclude hidden fields from the export projection. / 导出时排除隐藏字段。
 export function visibleResume(doc) {
   return {
     profile: Object.fromEntries(Object.entries(doc.profile).map(([key, entry]) => [key, entry.value.trim()])),
