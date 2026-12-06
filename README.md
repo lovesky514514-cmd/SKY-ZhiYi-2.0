@@ -9,8 +9,8 @@
   <p>从职业档案、岗位匹配到简历制作与面试训练，将大学生的成长经历串联成完整的求职流程。</p>
 
   <p>
-    <a href="https://lovesky514514-cmd.github.io/sky-zhiyi2.0/">在线体验</a> ·
-    <a href="https://lovesky514514-cmd.github.io/sky-zhiyi2.0/resume-studio/">简历工坊</a> ·
+    <a href="https://lovesky514514-cmd.github.io/SKY-ZhiYi-2.0/">在线体验</a> ·
+    <a href="https://lovesky514514-cmd.github.io/SKY-ZhiYi-2.0/resume-studio/">简历工坊</a> ·
     <a href="docs/workbench-flow.md">开发文档</a>
   </p>
 
@@ -18,7 +18,7 @@
     <img src="https://img.shields.io/badge/version-v2.0-3D5BD9" alt="Version">
     <img src="https://img.shields.io/badge/platform-Web-398B73" alt="Platform">
     <img src="https://img.shields.io/badge/license-MIT-64748B" alt="License">
-    <img src="https://github.com/lovesky514514-cmd/sky-zhiyi2.0/actions/workflows/pages.yml/badge.svg" alt="Build">
+    <img src="https://github.com/lovesky514514-cmd/SKY-ZhiYi-2.0/actions/workflows/pages.yml/badge.svg" alt="Build">
   </p>
 
 </div>
@@ -44,7 +44,7 @@
 
 ## 使用方式
 
-1. 打开[SKY 职忆](https://lovesky514514-cmd.github.io/sky-zhiyi2.0/)，完成或跳过首次引导。
+1. 打开[SKY 职忆](https://lovesky514514-cmd.github.io/SKY-ZhiYi-2.0/)，完成或跳过首次引导。
 2. 填写求职目标，导入个人经历，并确认可用于求职的职业事实。
 3. 导入招聘信息，查看岗位硬条件及经历匹配结果。
 4. 在简历工坊制作岗位简历，记录投递进度，开展面试训练。
@@ -121,7 +121,7 @@ GitHub Actions 在源码检查、单元测试与浏览器回归通过后自动�
 - [记忆引擎源码](resume-studio/career-memory.mjs)
 - [界面布局系统](docs/layout-system.md)
 - [源码维护规范](docs/source-maintenance.md)
-- [自动化测试与部署](https://github.com/lovesky514514-cmd/sky-zhiyi2.0/actions)
+- [自动化测试与部署](https://github.com/lovesky514514-cmd/SKY-ZhiYi-2.0/actions)
 
 ## 致谢与许可证
 
